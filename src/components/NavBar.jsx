@@ -10,7 +10,7 @@ const NavBar = () => {
     const { favorites } = useCart();
                 
     return (
-        <div className='bg-white/95 backdrop-blur-md shadow-lg border-b border-purple-100 px-6 py-4 sticky top-0 z-[100]'> 
+        <div className='bg-white/95 backdrop-blur-md shadow-lg border-purple-100 px-6 py-4 sticky top-0 z-[100]'> 
             <div className="container mx-auto flex items-center justify-between">
                 
                     <NavItems/>
