@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+body {
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    font-style: normal;
+    background: linear-gradient(to bottom, #fafafa, #f3f4f6);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #9333ea, #06b6d4);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #7c3aed, #0891b2);
+}
+
+/* Custom Swiper styles for better mobile display */
+.featured-products-swiper {
+    width: 100%;
+    height: auto;
+    padding-bottom: 40px !important;
+}
+
+.featured-products-swiper .swiper-pagination {
+    bottom: 0 !important;
+}
+
+.featured-products-swiper .swiper-slide {
+    height: auto !important;
+    display: flex !important;
+}
+
+/* Fix for smaller screens */
+@media (max-width: 640px) {
+    .featured-products-swiper .swiper-slide {
+        width: 85% !important;
+        margin-right: 15px !important;
+    }
+}
