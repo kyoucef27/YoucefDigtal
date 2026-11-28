@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { useCart } from './Hooks';
+import { useCart as useOldCart } from './Hooks';
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus, FiMinus } from "react-icons/fi";
 import { Link } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 const PopContext = createContext();
 
 const PopOverHook = ({ children }) => {
-    const { clearCartItem, handleAddToCart, decreaseQuantity } = useCart();
+    const { clearCartItem, handleAddToCart, decreaseQuantity } = useOldCart();
     
     const calculateTotal = (items) => {
         return items.reduce((total, item) => {

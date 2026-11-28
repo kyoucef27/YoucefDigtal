@@ -1,52 +1,44 @@
-import React, { useState } from 'react'
+import React from 'react'
 import Card from './Card'
 import { useSearch } from '../Hooks/SearchHooks'
-import QuickView from './QuickView'
 import { useCart } from '../Hooks/Hooks'
-const Items = ({ onAddToCart, filter, ProductNumber, onToggleCompare, isProductInCompare }) => {
+const Items = ({ onAddToCart, filter, ProductNumber, onToggleCompare, isProductInCompare, products, viewMode = 'grid' }) => {
     const { data } = useCart();
-    const Products = data;
-    const filteredProducts = Products.filter(Product => filter === 'all' || Product.category === filter);
+    const Products = products || data;
+    const filteredProducts = products || Products.filter(Product => filter === 'all' || Product.category === filter);
     const {
         searchFilter,
         filteredData,
         clearSearch
     } = useSearch();
 
-    const [quickViewProduct, setQuickViewProduct] = useState(null);
-    const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
-
-    const handleOpenQuickView = (product) => {
-        setQuickViewProduct(product);
-        setIsQuickViewOpen(true);
-    };
-
-    const handleCloseQuickView = () => {
-        setIsQuickViewOpen(false);
-    };
+    const gridClass = viewMode === 'grid' 
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6' 
+        : 'flex flex-col gap-4';
 
     return (
         <>
             {searchFilter ? (
                 <div>
                     {filteredData.length > 0 ? (
-                        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4'>
+                        <div className={gridClass}>
                             {filteredData.map(Product => (
                                 <div key={Product.specid}>
                                     <Card
                                         productName={Product.name}
                                         productPrice={Product.price}
-                                        ProductDisc={Product.desc}
+                                        ProductDisc={Product.desc || Product.description}
                                         ID={Product.specid}
                                         onAddToCart={() => onAddToCart(Product)}
                                         ProductNumber={ProductNumber}
                                         views={Product.views}
-                                        onQuickView={() => handleOpenQuickView(Product)}
+                                        imgLink={Product.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${Product.specid}.avif`}
                                         onToggleCompare={() => onToggleCompare && onToggleCompare(Product)}
                                         isInCompare={isProductInCompare && isProductInCompare(Product.specid)}
                                         productPlatform={Product.platform}
                                         subscriptionDuration={Product.subscriptionDuration}
                                         productCategory={Product.category}
+                                        viewMode={viewMode}
                                     />
                                 </div>
                             ))}
@@ -64,34 +56,29 @@ const Items = ({ onAddToCart, filter, ProductNumber, onToggleCompare, isProductI
                     )}
                 </div>
             ) : (
-                <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4'>
+                <div className={gridClass}>
                     {filteredProducts.map(Product => (
                         <div key={Product.specid}>
                             <Card
                                 productName={Product.name}
                                 productPrice={Product.price}
-                                ProductDisc={Product.desc}
+                                ProductDisc={Product.desc || Product.description}
                                 ID={Product.specid}
                                 onAddToCart={() => onAddToCart(Product)}
                                 ProductNumber={ProductNumber}
                                 views={Product.views}
-                                onQuickView={() => handleOpenQuickView(Product)}
+                                imgLink={Product.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${Product.specid}.avif`}
                                 onToggleCompare={() => onToggleCompare && onToggleCompare(Product)}
                                 isInCompare={isProductInCompare && isProductInCompare(Product.id)}
                                 productPlatform={Product.platform}
                                 subscriptionDuration={Product.subscriptionDuration}
                                 productCategory={Product.category}
+                                viewMode={viewMode}
                             />
                         </div>
                     ))}
                 </div>
             )}
-
-            <QuickView
-                product={quickViewProduct}
-                isOpen={isQuickViewOpen}
-                onClose={handleCloseQuickView}
-            />
         </>
     );
 };

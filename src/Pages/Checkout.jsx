@@ -5,6 +5,7 @@ import { PiArrowBendUpLeftFill } from "react-icons/pi";
 import { useCart } from '../Hooks/Hooks';
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus, FiMinus } from "react-icons/fi";
+import { API_URL } from '../lib/api';
 
 const Checkout = ({ cartItems }) => {
     const navigate = useNavigate();
@@ -34,19 +35,19 @@ const Checkout = ({ cartItems }) => {
 
             const cartTotal = calculateTotal(cartItems);
 
-            const res = await fetch("/.netlify/functions/place-order", {
+            const res = await fetch(`${API_URL}/api/order`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     order: {
                         items: cartItems.map(item => ({
-                            productId: item._id,
+                            productId: String(item._id || item.id),
                             name: item.name,
                             price: item.price,
                             quantity: item.quantity || 1,
-                            specid: item.specid
+                            specid: item.specid || String(item.id || item._id)
                         })),
-                        total: cartTotal,
+                        total: Number(cartTotal),
                         customer: userInfo,
                         timestamp: new Date().toISOString(),
                         orderType: 'digital'

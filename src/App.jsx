@@ -6,6 +6,12 @@ import Products from './Pages/Products'
 import Product from './Pages/Product'
 import Homepage from './Pages/Homepage'
 import Favorites from './Pages/Favorites'
+import Profile from './Pages/Profile'
+import PaymentCheckout from './Pages/PaymentCheckout'
+import OrderTracking from './Pages/OrderTracking'
+import AdminDashboard from './Pages/AdminDashboard'
+import Login from './Pages/Login'
+import Signup from './Pages/Signup'
 import CartNotification from './components/CartNotification'
 const App = () => {
     const { cartItems, notification } = useCart();
@@ -18,8 +24,14 @@ const App = () => {
                     <Route path="/" element={<Homepage/>} />
                     <Route path="/Products" element={<Products/>} />
                     <Route path="/checkout" element={<Checkout cartItems={cartItems} />} />
+                    <Route path="/payment" element={<PaymentCheckout />} />
                     <Route path="/Product/:id" element={<Product />} />
                     <Route path="/favorites" element={<Favorites />} />
+                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/orders" element={<OrderTracking />} />
+                    <Route path="/admin" element={<AdminDashboard />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/signup" element={<Signup />} />
                 </Routes>
                 
                 <CartNotification 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../Hooks/Hooks';
-import { Heart, ShoppingBag, Eye, TrendingUp, Maximize2 } from 'lucide-react';
+import { Heart, ShoppingBag, Eye, TrendingUp } from 'lucide-react';
 
 import { motion } from 'framer-motion';
 
@@ -16,16 +16,16 @@ const Card = ({
     views, 
     FullDesc, 
     starNumber, 
-    onQuickView,
     onToggleCompare,
     isInCompare,
     productPlatform,
     subscriptionDuration,
-    productCategory 
+    productCategory,
+    viewMode = 'grid'
 }) => {
     const navigate = useNavigate();
     const { toggleFavorite, isProductFavorite, data } = useCart();
-    const product = { id: ID, name: productName, price: productPrice, desc: ProductDisc };
+    const product = { specid: ID, name: productName, price: productPrice, desc: ProductDisc };
     const isFavorite = isProductFavorite(ID);
     const [isHovered, setIsHovered] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
@@ -42,7 +42,7 @@ const Card = ({
         }
     }
     const goToProduct = () => {
-        navigate(`/product/${ID}`);
+        navigate(`/Product/${ID}`);
     }
 
     const checkLess10 = (views) => {
@@ -59,6 +59,96 @@ const Card = ({
         updateViews(ID)
     }
 
+    // List view layout
+    if (viewMode === 'list') {
+        return (
+            <motion.div 
+                whileHover={{ x: 5 }}
+                transition={{ duration: 0.2 }}
+                className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex h-32"
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+            >
+                {/* Image */}
+                <div className="relative w-32 h-32 flex-shrink-0 overflow-hidden">
+                    <div 
+                        onClick={() => handleClick(ID)}
+                        className="cursor-pointer w-full h-full"
+                    >
+                        <div className={`absolute inset-0 bg-gray-200 ${imageLoaded ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}></div>
+                        <img
+                            className="w-full h-full object-cover"
+                            src={imgLink || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${ID}.avif`}
+                            alt={productName}
+                            onLoad={() => setImageLoaded(true)}
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = 'https://via.placeholder.com/400x500?text=No+Image';
+                            }}
+                        />
+                    </div>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 p-4 flex items-center justify-between">
+                    <div onClick={() => handleClick(ID)} className="cursor-pointer flex-1">
+                        <h3 className="text-base font-bold text-gray-800 mb-1">{productName}</h3>
+                        <p className="text-gray-500 text-sm line-clamp-1 mb-2">{ProductDisc}</p>
+                        <div className="flex items-center gap-2">
+                            {productPlatform && (
+                                <span className="bg-blue-100 text-blue-600 px-2 py-1 text-xs font-medium rounded">
+                                    {productPlatform}
+                                </span>
+                            )}
+                            {subscriptionDuration && subscriptionDuration !== 'N/A' && (
+                                <span className="bg-purple-100 text-purple-600 px-2 py-1 text-xs font-medium rounded">
+                                    {subscriptionDuration}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Price and Actions */}
+                    <div className="flex items-center gap-4 ml-4">
+                        <div className="text-right">
+                            <div className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-cyan-600 text-xl whitespace-nowrap">
+                                {productPrice} DA
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleFavorite(product);
+                                }}
+                                className="p-2 hover:bg-gray-100 rounded-full transition-all"
+                            >
+                                <Heart
+                                    fill={isFavorite ? "#ef4444" : "none"}
+                                    color={isFavorite ? "#ef4444" : "#71717a"}
+                                    size={18}
+                                />
+                            </button>
+
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onAddToCart();
+                                }}
+                                className="rounded-lg bg-gradient-to-r from-purple-600 to-cyan-600 px-4 py-2 text-sm font-bold text-white shadow-md hover:from-purple-700 hover:to-cyan-700 transition-all flex items-center"
+                            >
+                                <ShoppingBag size={16} className="mr-2" />
+                                Add to cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </motion.div>
+        );
+    }
+
+    // Grid view layout (default)
     return (
         <motion.div 
             whileHover={{ y: -5 }}
@@ -75,10 +165,14 @@ const Card = ({
                     <div className={`absolute inset-0 bg-gray-200 ${imageLoaded ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}></div>
                     <img
                         className="w-full h-full object-cover transition-transform duration-700 ease-out"
-                        src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${ID}.avif`}
+                        src={imgLink || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${ID}.avif`}
                         alt={productName}
                         style={{ transform: isHovered ? 'scale(1.08)' : 'scale(1)' }}
                         onLoad={() => setImageLoaded(true)}
+                        onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = 'https://via.placeholder.com/400x500?text=No+Image';
+                        }}
                     />
                 </div>
 
@@ -89,21 +183,6 @@ const Card = ({
                 >
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/40 to-transparent h-20"></div>
                 </div>
-
-                {/* Quick View Button */}
-                <motion.button
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: isHovered ? 1 : 0, scale: isHovered ? 1 : 0.8 }}
-                    transition={{ duration: 0.2 }}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onQuickView && onQuickView();
-                    }}
-                    className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm text-gray-800 px-3 py-2 rounded-md shadow-lg text-sm font-medium flex items-center z-20"
-                >
-                    <Maximize2 size={16} className="mr-1" />
-                    Quick View
-                </motion.button>
 
                 <div className="absolute top-0 left-0 p-2 flex flex-col gap-2">
                     {checkLess10(views) && (

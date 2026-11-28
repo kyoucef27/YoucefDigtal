@@ -10,10 +10,10 @@ const Product = () => {
   console.log(id)
   const { handleAddToCart, toggleFavorite, isProductFavorite, data } = useCart();
   const Products = data;
-  const currentProduct = Products.find(product => product.specid === id);
+  const currentProduct = Products.find(product => product.specid == id);
   const [showFullImage, setShowFullImage] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
-  const isFavorite = isProductFavorite(currentProduct);
+  const isFavorite = currentProduct ? isProductFavorite(currentProduct.specid) : false;
 
   if (!currentProduct) {
     return (
@@ -78,7 +78,7 @@ const Product = () => {
           <div className="relative">
             <div className="aspect-w-1 aspect-h-1 rounded-lg overflow-hidden border-2 border-indigo-100 shadow-lg">
               <img
-                src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${currentProduct.specid}.avif`}
+                src={currentProduct.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${currentProduct.specid}.avif`}
                 alt={currentProduct.name}
                 className="w-full h-full object-center object-cover cursor-pointer"
                 onClick={() => setShowFullImage(true)}
@@ -226,7 +226,7 @@ const Product = () => {
         >
           <div className="relative max-w-4xl max-h-[90vh] w-full">
             <img
-              src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${currentProduct.specid}.avif`}
+              src={currentProduct.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${currentProduct.specid}.avif`}
               alt={currentProduct.name}
               className="w-full h-full object-contain"
             />

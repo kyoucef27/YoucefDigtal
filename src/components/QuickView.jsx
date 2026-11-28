@@ -8,7 +8,7 @@ import { FaStar } from 'react-icons/fa';
 const QuickView = ({ product, isOpen, onClose }) => {
     const { handleAddToCart, toggleFavorite, isProductFavorite, selectedSize, handleSizeSelect } = useCart();
     const [addedToCart, setAddedToCart] = useState(false);
-    const isFavorite = isProductFavorite(product?.id || 0);
+    const isFavorite = isProductFavorite(product?.specid || 0);
     const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
     if (!product) return null;
@@ -58,7 +58,7 @@ const QuickView = ({ product, isOpen, onClose }) => {
                             <div className="w-full md:w-1/2 relative">
                                 <div className="aspect-square overflow-hidden">
                                     <img
-                                        src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${ID}.avif`}
+                                        src={product.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${product.specid}.avif`}
                                         alt={product.name}
                                         className="w-full h-full object-cover"
                                     />
@@ -139,7 +139,7 @@ const QuickView = ({ product, isOpen, onClose }) => {
                                 </div>
 
                                 <Link
-                                    to={`/Product/${product.id}`}
+                                    to={`/Product/${product.specid}`}
                                     className="block text-center w-full py-3 border border-indigo-600 text-indigo-600 rounded-md font-medium hover:bg-indigo-50 transition-colors"
                                 >
                                     View Full Details

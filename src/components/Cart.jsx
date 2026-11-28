@@ -1,67 +1,182 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useCart } from '../Hooks/Hooks'
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import { usePop } from '../Hooks/PopOverHook'
 import { Link, useNavigate } from 'react-router-dom'
-import { ShoppingCart } from 'lucide-react'
-const Cart = () => {
+import { ShoppingCart, X, Trash2, Plus, Minus } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 
+const Cart = () => {
     const navigate = useNavigate();
+    const [isOpen, setIsOpen] = useState(false);
     const {
         PopOverGen,
         calculateTotal
-    }=usePop()
+    } = usePop()
     const {
         cartItems,
         cartItemsNumber,
         ClearCart,
-        clearCartItem
+        clearCartItem,
+        decreaseQuantity,
+        handleAddToCart
     } = useCart();
 
+    const getCartCount = () => cartItemsNumber;
+    const getCartTotal = () => calculateTotal(cartItems);
+
+    const handleCheckout = () => {
+        setIsOpen(false);
+        navigate('/checkout');
+    };
+
     return (
-        <div >
-            <Popover className="relative">
-                <PopoverButton className="relative focus:outline-none">
-                    <ShoppingCart className="text-gray-700 hover:text-indigo-600 cursor-pointer" size={24} />
-                    {cartItemsNumber > 0 && (
-                        <span className="absolute -top-2 -right-2 bg-indigo-600 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
-                            {cartItemsNumber}
-                        </span>
-                    )}
-                </PopoverButton>
-                <PopoverPanel
-                    transition
-                    anchor="bottom"
-                    className="absolute right-0 z-10 mt-2 w-72 rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
-                >
-                    <div className='p-4'>
-                        {PopOverGen(cartItems)}
-                        {cartItems.length > 0 && (
-                            <div className="mt-4 pt-3 border-t border-gray-200">
-                                <div className="flex justify-between text-sm font-medium mb-3">
-                                    <span>Total:</span>
-                                    <span>{calculateTotal(cartItems)}DA</span>
+        <>
+            {/* Cart Button */}
+            <button
+                onClick={() => setIsOpen(true)}
+                className="relative p-2 hover:bg-white/60 rounded-full transition-colors"
+                aria-label="Shopping Cart"
+            >
+                <ShoppingCart className="text-purple-600" size={22} />
+                {getCartCount() > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                        {getCartCount()}
+                    </span>
+                )}
+            </button>
+
+            {/* Overlay */}
+            <AnimatePresence>
+                {isOpen && (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            className="fixed inset-0 bg-black/50 z-[9998]"
+                            onClick={() => setIsOpen(false)}
+                        />
+
+                        {/* Sidebar */}
+                        <motion.div
+                            initial={{ x: '100%' }}
+                            animate={{ x: 0 }}
+                            exit={{ x: '100%' }}
+                            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                            className="fixed right-0 top-0 h-screen w-full sm:w-96 bg-white shadow-2xl z-[9999] flex flex-col"
+                        >
+                            {/* Header */}
+                            <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-cyan-50 flex-shrink-0">
+                                <div className="flex items-center gap-2">
+                                    <ShoppingCart className="text-purple-600" size={24} />
+                                    <h2 className="text-xl font-bold text-gray-800">
+                                        Shopping Cart ({getCartCount()})
+                                    </h2>
                                 </div>
                                 <button
-                                type='button'
-                                onClick={ClearCart}
-                                className='block w-full bg-red-600 text-white text-center rounded-md px-4 py-2 hover:bg-red-700 transition-colors'
+                                    onClick={() => setIsOpen(false)}
+                                    className="p-2 hover:bg-white rounded-full transition-colors"
                                 >
-                                    Clear Cart 
+                                    <X size={24} className="text-gray-600" />
                                 </button>
-                                <Link
-                                    to="/checkout"
-                                    className="mt-2 block w-full bg-indigo-600 text-white text-center rounded-md px-4 py-2  hover:bg-indigo-700 transition-colors"
-                                >
-                                    Checkout
-                                </Link>
-                                
                             </div>
-                        )}
-                    </div>
-                </PopoverPanel>
-            </Popover>
-        </div>
+
+                            {/* Cart Items */}
+                            <div className="flex-1 overflow-y-auto p-4 bg-white min-h-0">
+                                {cartItems.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center h-full text-center bg-white">
+                                        <ShoppingCart size={64} className="text-gray-300 mb-4" />
+                                        <h3 className="text-lg font-semibold text-gray-800 mb-2">Your cart is empty</h3>
+                                        <p className="text-gray-500 mb-6">Add some products to get started!</p>
+                                        <button
+                                            onClick={() => {
+                                                setIsOpen(false);
+                                                navigate('/Products');
+                                            }}
+                                            className="px-6 py-3 bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-lg font-medium hover:shadow-lg transition-all"
+                                        >
+                                            Browse Products
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {cartItems.map((item) => {
+                                            const itemId = item.specid;
+                                            return (
+                                            <div key={itemId} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                                                <div className="flex gap-3">
+                                                    <img
+                                                        src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${itemId}.avif`}
+                                                        alt={item.name}
+                                                        className="w-20 h-20 object-cover rounded-lg"
+                                                    />
+                                                    <div className="flex-1">
+                                                        <h3 className="font-semibold text-gray-800 text-sm mb-1">{item.name}</h3>
+                                                        <p className="text-purple-600 font-bold text-sm">{item.price} DA</p>
+                                                        
+                                                        {/* Quantity Controls */}
+                                                        <div className="flex items-center gap-2 mt-2">
+                                                            <button
+                                                                onClick={() => decreaseQuantity(itemId)}
+                                                                className="p-1 bg-white border border-gray-300 rounded hover:bg-gray-100 transition-colors"
+                                                            >
+                                                                <Minus size={14} />
+                                                            </button>
+                                                            <span className="text-sm font-medium w-8 text-center">{item.quantity || 1}</span>
+                                                            <button
+                                                                onClick={() => handleAddToCart(item)}
+                                                                className="p-1 bg-white border border-gray-300 rounded hover:bg-gray-100 transition-colors"
+                                                            >
+                                                                <Plus size={14} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => clearCartItem(itemId)}
+                                                                className="ml-auto p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                                                title="Remove item"
+                                                            >
+                                                                <Trash2 size={16} />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Footer */}
+                            {cartItems.length > 0 && (
+                                <div className="border-t border-gray-200 p-4 bg-gray-50 space-y-3">
+                                    <div className="flex justify-between items-center text-lg font-bold">
+                                        <span>Total:</span>
+                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-cyan-600">
+                                            {getCartTotal()} DA
+                                        </span>
+                                    </div>
+                                    
+                                    <button
+                                        onClick={handleCheckout}
+                                        className="w-full py-3 bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-lg font-bold hover:shadow-lg transition-all"
+                                    >
+                                        Proceed to Checkout
+                                    </button>
+                                    
+                                    <button
+                                        onClick={ClearCart}
+                                        className="w-full py-2 bg-white border border-red-300 text-red-600 rounded-lg font-medium hover:bg-red-50 transition-colors"
+                                    >
+                                        Clear Cart
+                                    </button>
+                                </div>
+                            )}
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
+        </>
     )
 }
 

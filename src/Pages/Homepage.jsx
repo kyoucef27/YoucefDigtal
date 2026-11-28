@@ -93,7 +93,7 @@ const Homepage = () => {
                             className="text-6xl md:text-8xl font-extrabold mb-6 text-white leading-tight"
                         >
                             <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-300 via-cyan-300 to-blue-300 drop-shadow-lg">
-                                DigitalVault
+                                YoucefDigital
                             </span>
                         </motion.h1>
 
@@ -112,7 +112,7 @@ const Homepage = () => {
                             transition={{ delay: 0.9, duration: 0.8 }}
                             className="text-lg md:text-xl text-purple-200 mb-10 max-w-2xl mx-auto"
                         >
-                            Instant access to streaming accounts, gaming subscriptions, and premium software licenses
+                            Get access to streaming accounts, gaming subscriptions, and premium software licenses
                         </motion.p>
 
                         <motion.div
@@ -223,15 +223,15 @@ const Homepage = () => {
             <div className="bg-gradient-to-b from-purple-50 to-white py-24 px-4 overflow-x-hidden">
                 <div className="container mx-auto">
                     <h2 className="text-4xl md:text-5xl font-bold text-center mb-6 reveal transform translate-y-10 opacity-0 transition-all duration-1000 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-cyan-600">
-                        Why Choose DigitalVault?
+                        Why Choose YoucefDigtal?
                     </h2>
                     <p className="text-center text-gray-600 text-lg mb-16">The best platform for all your digital needs</p>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                         {[
                             {
-                                title: "Instant Delivery",
-                                description: "Get your accounts and licenses delivered to your email instantly after purchase.",
+                                title: "Guarnteed Delivery",
+                                description: "Get your accounts and licenses delivered to your email from 10 to 15 min after purchase.",
                                 icon: <Zap size={40} />,
                                 gradient: "from-yellow-400 to-orange-500"
                             },
@@ -240,12 +240,6 @@ const Homepage = () => {
                                 description: "All accounts are tested and verified to ensure 100% functionality and quality.",
                                 icon: <CheckCircle size={40} />,
                                 gradient: "from-green-400 to-emerald-500"
-                            },
-                            {
-                                title: "Secure Payments",
-                                description: "Your transactions are protected with bank-level encryption and security.",
-                                icon: <Shield size={40} />,
-                                gradient: "from-blue-400 to-indigo-500"
                             }
                         ].map((feature, index) => (
                             <motion.div
@@ -274,9 +268,9 @@ const Homepage = () => {
                 <div className="container mx-auto relative z-10">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
                         {[
-                            { value: '5K+', label: 'Satisfied Customers', icon: '👥' },
-                            { value: '200+', label: 'Digital Products', icon: '📦' },
-                            { value: '50+', label: 'Premium Platforms', icon: '⭐' },
+                            
+                            { value: '50+', label: 'Digital Products', icon: '📦' },
+                            { value: '5+', label: 'Premium Platforms', icon: '⭐' },
                             { value: '99%', label: 'Success Rate', icon: '✓' },
                         ].map((stat, index) => (
                             <motion.div
@@ -303,7 +297,7 @@ const Homepage = () => {
                         Start Your Digital Journey Today
                     </h2>
                     <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12 leading-relaxed">
-                        Join thousands of satisfied customers who trust DigitalVault for their premium digital products. Get instant access to the best streaming services, gaming subscriptions, and software licenses.
+                        Join tens of satisfied customers who trust YoucefDigtal for their premium digital products. Get instant access to the best streaming services, gaming subscriptions, and software licenses at cheap prices.
                     </p>
                     <Link
                         to="/Products"

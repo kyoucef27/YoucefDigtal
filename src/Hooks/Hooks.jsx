@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_URL, normalizeProduct } from '../lib/api';
 const CartContext = createContext();
 const CartProvider = ({ children }) => {
     const [checkout, setCheckout] = useState(false);
@@ -26,15 +27,13 @@ const CartProvider = ({ children }) => {
     useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('/.netlify/functions/products');
+        const res = await fetch(`${API_URL}/api/products`);
         const json = await res.json();
 
-        
         if (json.success) {
-          setData(json.products);
-       
+          setData((json.products || []).map(normalizeProduct));
         } else {
-          console.error('Fetch error:', json.error);
+          console.error('Fetch error:', json.message || json.error);
         }
       } catch (err) {
         console.error('Failed to fetch products:', err);
@@ -50,20 +49,42 @@ const CartProvider = ({ children }) => {
         const savedCart = localStorage.getItem('cartItems');
         const savedFavorites = localStorage.getItem('favorites');
 
+        console.log('Loading from localStorage...');
+        console.log('Saved cart:', savedCart);
+
         if (savedCart) {
-            const parsedCart = JSON.parse(savedCart);
-            setCartItems(parsedCart);
-            setCartItemsNumber(parsedCart.length);
-            setProductNumber(parsedCart.length);
+            try {
+                const parsedCart = JSON.parse(savedCart);
+                console.log('Parsed cart:', parsedCart);
+                setCartItems(parsedCart);
+                // Calculate total quantity from all items
+                const totalQuantity = parsedCart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+                setCartItemsNumber(totalQuantity);
+                setProductNumber(totalQuantity);
+            } catch (error) {
+                console.error('Error parsing cart from localStorage:', error);
+                localStorage.removeItem('cartItems');
+            }
         }
 
         if (savedFavorites) {
-            setFavorites(JSON.parse(savedFavorites));
+            try {
+                setFavorites(JSON.parse(savedFavorites));
+            } catch (error) {
+                console.error('Error parsing favorites from localStorage:', error);
+                localStorage.removeItem('favorites');
+            }
         }
     }, []);
 
     useEffect(() => {
-        localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        if (cartItems.length > 0) {
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            console.log('Cart saved to localStorage:', cartItems);
+        } else {
+            localStorage.removeItem('cartItems');
+            console.log('Cart cleared from localStorage');
+        }
     }, [cartItems]);
 
     useEffect(() => {

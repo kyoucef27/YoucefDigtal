@@ -24,11 +24,11 @@ const Favorites = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {favorites.map((product) => (
-              <div key={product.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+              <div key={product.specid} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                 <div className="relative">
-                  <Link to={`/Product/${product.id}`}>
+                  <Link to={`/Product/${product.specid}`}>
                     <img 
-                      src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${product.id}.jpg`} 
+                      src={product.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${product.specid}.avif`} 
                       alt={product.name} 
                       className="w-full h-64 object-cover"
                     />
@@ -42,7 +42,7 @@ const Favorites = () => {
                 </div>
                 
                 <div className="p-4">
-                  <Link to={`/Product/${product.id}`} className="text-lg font-semibold text-gray-900 hover:text-indigo-600">
+                  <Link to={`/Product/${product.specid}`} className="text-lg font-semibold text-gray-900 hover:text-indigo-600">
                     {product.name}
                   </Link>
                   <p className="text-indigo-600 font-medium mt-1">{product.price} DA</p>
