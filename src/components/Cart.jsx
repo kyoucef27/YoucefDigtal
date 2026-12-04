@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
 import { useCart } from '../Hooks/Hooks'
+import { useAuth } from '../Hooks/useAuth'
 import { usePop } from '../Hooks/PopOverHook'
 import { Link, useNavigate } from 'react-router-dom'
 import { ShoppingCart, X, Trash2, Plus, Minus } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
+import { resolveAssetUrl } from '../lib/api'
 
 const Cart = () => {
     const navigate = useNavigate();
@@ -20,6 +22,7 @@ const Cart = () => {
         decreaseQuantity,
         handleAddToCart
     } = useCart();
+    const { user } = useAuth();
 
     const getCartCount = () => cartItemsNumber;
     const getCartTotal = () => calculateTotal(cartItems);
@@ -38,7 +41,7 @@ const Cart = () => {
                 aria-label="Shopping Cart"
             >
                 <ShoppingCart className="text-purple-600" size={22} />
-                {getCartCount() > 0 && (
+                {user && getCartCount() > 0 && (
                     <span className="absolute -top-1 -right-1 bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                         {getCartCount()}
                     </span>
@@ -49,7 +52,7 @@ const Cart = () => {
             <AnimatePresence>
                 {isOpen && (
                     <>
-                        <motion.div
+                        <Motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -59,7 +62,7 @@ const Cart = () => {
                         />
 
                         {/* Sidebar */}
-                        <motion.div
+                        <Motion.div
                             initial={{ x: '100%' }}
                             animate={{ x: 0 }}
                             exit={{ x: '100%' }}
@@ -71,7 +74,7 @@ const Cart = () => {
                                 <div className="flex items-center gap-2">
                                     <ShoppingCart className="text-purple-600" size={24} />
                                     <h2 className="text-xl font-bold text-gray-800">
-                                        Shopping Cart ({getCartCount()})
+                                        Shopping Cart ({user ? getCartCount() : 0})
                                     </h2>
                                 </div>
                                 <button
@@ -84,7 +87,27 @@ const Cart = () => {
 
                             {/* Cart Items */}
                             <div className="flex-1 overflow-y-auto p-4 bg-white min-h-0">
-                                {cartItems.length === 0 ? (
+                                {!user ? (
+                                    <div className="flex flex-col items-center justify-center h-full text-center bg-white">
+                                        <ShoppingCart size={64} className="text-gray-300 mb-4" />
+                                        <h3 className="text-lg font-semibold text-gray-800 mb-2">Sign in to view your cart</h3>
+                                        <p className="text-gray-500 mb-6">Your saved cart is available after you sign in.</p>
+                                        <Link
+                                            to="/login"
+                                            onClick={() => setIsOpen(false)}
+                                            className="px-6 py-3 bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-lg font-medium hover:shadow-lg transition-all"
+                                        >
+                                            Sign in
+                                        </Link>
+                                        <Link
+                                            to="/signup"
+                                            onClick={() => setIsOpen(false)}
+                                            className="mt-3 text-purple-600 hover:text-purple-700 font-medium"
+                                        >
+                                            Create an account
+                                        </Link>
+                                    </div>
+                                ) : cartItems.length === 0 ? (
                                     <div className="flex flex-col items-center justify-center h-full text-center bg-white">
                                         <ShoppingCart size={64} className="text-gray-300 mb-4" />
                                         <h3 className="text-lg font-semibold text-gray-800 mb-2">Your cart is empty</h3>
@@ -102,12 +125,12 @@ const Cart = () => {
                                 ) : (
                                     <div className="space-y-4">
                                         {cartItems.map((item) => {
-                                            const itemId = item.specid;
+                                            const itemId = item.specid || item.id || item._id;
                                             return (
                                             <div key={itemId} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                                                 <div className="flex gap-3">
                                                     <img
-                                                        src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${itemId}.avif`}
+                                                        src={resolveAssetUrl(item.pictures?.[0]) || '/product-placeholder.svg'}
                                                         alt={item.name}
                                                         className="w-20 h-20 object-cover rounded-lg"
                                                     />
@@ -126,6 +149,7 @@ const Cart = () => {
                                                             <span className="text-sm font-medium w-8 text-center">{item.quantity || 1}</span>
                                                             <button
                                                                 onClick={() => handleAddToCart(item)}
+                                                                disabled={Number.isFinite(Number(item.stock)) && item.quantity >= item.stock}
                                                                 className="p-1 bg-white border border-gray-300 rounded hover:bg-gray-100 transition-colors"
                                                             >
                                                                 <Plus size={14} />
@@ -148,7 +172,7 @@ const Cart = () => {
                             </div>
 
                             {/* Footer */}
-                            {cartItems.length > 0 && (
+                            {user && cartItems.length > 0 && (
                                 <div className="border-t border-gray-200 p-4 bg-gray-50 space-y-3">
                                     <div className="flex justify-between items-center text-lg font-bold">
                                         <span>Total:</span>
@@ -172,7 +196,7 @@ const Cart = () => {
                                     </button>
                                 </div>
                             )}
-                        </motion.div>
+                        </Motion.div>
                     </>
                 )}
             </AnimatePresence>

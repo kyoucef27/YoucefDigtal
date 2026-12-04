@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Velorian product image placeholder">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21113d"/>
+      <stop offset="1" stop-color="#073b4c"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c4b5fd"/>
+      <stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#background)"/>
+  <circle cx="400" cy="250" r="92" fill="none" stroke="url(#mark)" stroke-width="8"/>
+  <path d="M338 214h38l24 72 24-72h38l-43 110h-38z" fill="url(#mark)"/>
+  <text x="400" y="430" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="32" letter-spacing="9">VELORIAN</text>
+</svg>

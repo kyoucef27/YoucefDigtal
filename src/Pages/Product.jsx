@@ -13,6 +13,7 @@ const Product = () => {
   const currentProduct = Products.find(product => product.specid == id);
   const [showFullImage, setShowFullImage] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const isFavorite = currentProduct ? isProductFavorite(currentProduct.specid) : false;
 
   if (!currentProduct) {
@@ -28,7 +29,7 @@ const Product = () => {
   }
 
   const handleAddProductToCart = () => {
-    handleAddToCart(currentProduct);
+    handleAddToCart(currentProduct, quantity);
 
     setAddedToCart(true);
     setTimeout(() => {
@@ -78,7 +79,7 @@ const Product = () => {
           <div className="relative">
             <div className="aspect-w-1 aspect-h-1 rounded-lg overflow-hidden border-2 border-indigo-100 shadow-lg">
               <img
-                src={currentProduct.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${currentProduct.specid}.avif`}
+                src={currentProduct.pictures?.[0] || '/product-placeholder.svg'}
                 alt={currentProduct.name}
                 className="w-full h-full object-center object-cover cursor-pointer"
                 onClick={() => setShowFullImage(true)}
@@ -159,17 +160,32 @@ const Product = () => {
               </div>
             </div>
 
-            <div className="mt-8 flex space-x-3">
+            <div className="mt-8 space-y-3">
+              <label className="block text-sm font-medium text-gray-700" htmlFor="product-quantity">
+                Quantity
+              </label>
+              <input
+                id="product-quantity"
+                type="number"
+                min="1"
+                max={currentProduct.stock}
+                value={quantity}
+                onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
+                className="w-28 rounded-md border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+
+            <div className="mt-4 flex space-x-3">
               <button
                 onClick={handleAddProductToCart}
+                disabled={!currentProduct.inStock || currentProduct.stock < quantity || currentProduct.stock < 1 || addedToCart}
                 className={`
                   flex-grow py-3 px-6 flex items-center justify-center rounded-md font-medium text-white transition-colors
                   ${addedToCart
                     ? 'bg-green-600'
                     : 'bg-indigo-600 hover:bg-indigo-700'
-                  }
+                  } disabled:cursor-not-allowed disabled:bg-gray-400
                 `}
-                disabled={addedToCart}
               >
                 {addedToCart ? (
                   <>
@@ -206,7 +222,11 @@ const Product = () => {
             <div className="mt-8 border-t border-gray-200 pt-6">
               <div className="flex items-center mb-4">
                 <div className="w-5 h-5 rounded-full bg-green-500 mr-2"></div>
-                <span className="text-sm text-gray-600">In Stock</span>
+                <span className="text-sm text-gray-600">
+                  {currentProduct.inStock && currentProduct.stock > 0
+                    ? `${currentProduct.stock} in stock`
+                    : 'Currently out of stock'}
+                </span>
               </div>
               <div className="flex items-center">
                 <div className="w-5 h-5 rounded-full bg-yellow-500 mr-2"></div>
@@ -226,7 +246,7 @@ const Product = () => {
         >
           <div className="relative max-w-4xl max-h-[90vh] w-full">
             <img
-              src={currentProduct.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${currentProduct.specid}.avif`}
+              src={currentProduct.pictures?.[0] || '/product-placeholder.svg'}
               alt={currentProduct.name}
               className="w-full h-full object-contain"
             />

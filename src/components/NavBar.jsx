@@ -6,13 +6,14 @@ import { useCart } from '../Hooks/Hooks'
 import { useAuth } from '../Hooks/useAuth'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSearch } from '../Hooks/SearchHooks'
+import { OPS_DASHBOARD_URL } from '../lib/api'
 
 const NavBar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [categoriesOpen, setCategoriesOpen] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
     
-    const { favorites, handleFilter, handleClickLink, cartItemsNumber, currentFilter, activeLink } = useCart();
+    const { favorites, handleFilter, handleClickLink } = useCart();
     const { user, logout } = useAuth();
     const { clearSearch } = useSearch();
     const navigate = useNavigate();
@@ -45,7 +46,7 @@ const NavBar = () => {
                         className="flex items-center gap-2 group"
                     >
                         <div className="text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent">
-                            YoucefDigital
+                            Velorian
                         </div>
                     </Link>
 
@@ -161,13 +162,13 @@ const NavBar = () => {
                                                 Favorites
                                             </Link>
                                             {user.role === 'admin' && (
-                                                <Link
-                                                    to="/admin"
+                                                <a
+                                                    href={OPS_DASHBOARD_URL}
                                                     onClick={() => setProfileOpen(false)}
                                                     className="block px-4 py-2.5 hover:bg-purple-50 hover:text-purple-600 transition-colors border-t border-purple-100"
                                                 >
                                                     Admin Dashboard
-                                                </Link>
+                                                </a>
                                             )}
                                             <button
                                                 onClick={handleLogout}
@@ -266,13 +267,13 @@ const NavBar = () => {
                                         Favorites
                                     </Link>
                                     {user.role === 'admin' && (
-                                        <Link
-                                            to="/admin"
+                                        <a
+                                            href={OPS_DASHBOARD_URL}
                                             onClick={() => setMobileMenuOpen(false)}
                                             className="block px-3 py-2.5 hover:bg-purple-50 hover:text-purple-600 transition-colors rounded-lg"
                                         >
                                             Admin Dashboard
-                                        </Link>
+                                        </a>
                                     )}
                                     <button
                                         onClick={handleLogout}

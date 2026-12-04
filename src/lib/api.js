@@ -4,6 +4,9 @@
  * In production, set VITE_API_URL in .env (e.g., https://api.yourdomain.com).
  */
 export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+export const OPS_DASHBOARD_URL = (
+  import.meta.env.VITE_OPS_DASHBOARD_URL || 'http://127.0.0.1:3000'
+).replace(/\/+$/, '');
 
 /**
  * Resolve an uploaded asset URL against the backend origin.

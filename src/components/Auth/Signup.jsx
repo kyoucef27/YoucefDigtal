@@ -100,7 +100,7 @@ const Signup = ({ isOpen, onClose, onSwitchToLogin, onSignupSuccess }) => {
         <div className="p-8">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-cyan-600">
-              Join DigitalVault
+              Join Velorian
             </h2>
             <p className="text-gray-600 mt-2">Create your account to get started</p>
           </div>

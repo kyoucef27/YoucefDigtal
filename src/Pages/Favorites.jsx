@@ -28,7 +28,7 @@ const Favorites = () => {
                 <div className="relative">
                   <Link to={`/Product/${product.specid}`}>
                     <img 
-                      src={product.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${product.specid}.avif`} 
+                      src={product.pictures?.[0] || '/product-placeholder.svg'}
                       alt={product.name} 
                       className="w-full h-64 object-cover"
                     />

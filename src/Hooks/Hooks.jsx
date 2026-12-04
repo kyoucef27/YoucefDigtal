@@ -1,219 +1,357 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { API_URL, normalizeProduct } from '../lib/api';
-const CartContext = createContext();
+
+const CartContext = createContext(null);
+
+function readStoredArray(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        console.error(`Could not read ${key} from local storage:`, error);
+        localStorage.removeItem(key);
+        return [];
+    }
+}
+
+function productKey(product) {
+    return String(product?.id ?? product?._id ?? product?.specid ?? '');
+}
+
+function requestHeaders(token = localStorage.getItem('authToken')) {
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 const CartProvider = ({ children }) => {
+    const signedInAtStartup = Boolean(localStorage.getItem('authToken'));
     const [checkout, setCheckout] = useState(false);
-    const [cartItems, setCartItems] = useState([]);
-    const [cartItemsNumber, setCartItemsNumber] = useState(0);
-    const [ProductNumber, setProductNumber] = useState(0);
+    const [cartItems, setCartItems] = useState(() => signedInAtStartup ? [] : readStoredArray('guestCartItems'));
     const [currentFilter, setCurrentFilter] = useState('all');
     const [activeLink, setActiveLink] = useState('');
-    const [favorites, setFavorites] = useState([]);
+    const [favorites, setFavorites] = useState(() => signedInAtStartup ? [] : readStoredArray('guestFavorites'));
     const [selectedSize, setSelectedSize] = useState('M');
-
     const [data, setData] = useState([]);
-
-
+    const [productsLoading, setProductsLoading] = useState(true);
+    const [productsError, setProductsError] = useState('');
+    const [accountSyncReady, setAccountSyncReady] = useState(false);
+    const [syncedAccountToken, setSyncedAccountToken] = useState(null);
     const [notification, setNotification] = useState({
         isVisible: false,
         message: '',
         product: null,
-        type: 'success'
+        type: 'success',
     });
 
-    
-    // data
     useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/products`);
-        const json = await res.json();
-
-        if (json.success) {
-          setData((json.products || []).map(normalizeProduct));
-        } else {
-          console.error('Fetch error:', json.message || json.error);
-        }
-      } catch (err) {
-        console.error('Failed to fetch products:', err);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
-
-
-    useEffect(() => {
-        const savedCart = localStorage.getItem('cartItems');
-        const savedFavorites = localStorage.getItem('favorites');
-
-        console.log('Loading from localStorage...');
-        console.log('Saved cart:', savedCart);
-
-        if (savedCart) {
-            try {
-                const parsedCart = JSON.parse(savedCart);
-                console.log('Parsed cart:', parsedCart);
-                setCartItems(parsedCart);
-                // Calculate total quantity from all items
-                const totalQuantity = parsedCart.reduce((sum, item) => sum + (item.quantity || 1), 0);
-                setCartItemsNumber(totalQuantity);
-                setProductNumber(totalQuantity);
-            } catch (error) {
-                console.error('Error parsing cart from localStorage:', error);
-                localStorage.removeItem('cartItems');
-            }
-        }
-
-        if (savedFavorites) {
-            try {
-                setFavorites(JSON.parse(savedFavorites));
-            } catch (error) {
-                console.error('Error parsing favorites from localStorage:', error);
-                localStorage.removeItem('favorites');
-            }
-        }
+        localStorage.removeItem('cartItems');
+        localStorage.removeItem('favorites');
     }, []);
 
     useEffect(() => {
-        if (cartItems.length > 0) {
-            localStorage.setItem('cartItems', JSON.stringify(cartItems));
-            console.log('Cart saved to localStorage:', cartItems);
-        } else {
-            localStorage.removeItem('cartItems');
-            console.log('Cart cleared from localStorage');
-        }
-    }, [cartItems]);
+        let mounted = true;
+        const fetchProducts = async () => {
+            setProductsLoading(true);
+            setProductsError('');
+            try {
+                const response = await fetch(`${API_URL}/api/products`);
+                const json = await response.json();
+                if (!response.ok || !json.success) {
+                    throw new Error(json.message || 'Could not load products.');
+                }
+                if (mounted) setData((json.products || []).map(normalizeProduct));
+            } catch (error) {
+                if (mounted) {
+                    console.error('Failed to fetch products:', error);
+                    setProductsError(error instanceof Error ? error.message : 'Could not load products.');
+                    setData([]);
+                }
+            } finally {
+                if (mounted) setProductsLoading(false);
+            }
+        };
+        void fetchProducts();
+        return () => { mounted = false; };
+    }, []);
 
     useEffect(() => {
-        localStorage.setItem('favorites', JSON.stringify(favorites));
-    }, [favorites]);
+        let mounted = true;
+
+        const loadAccountState = async () => {
+            const token = localStorage.getItem('authToken');
+            setAccountSyncReady(false);
+            setSyncedAccountToken(null);
+            if (!token) {
+                setCartItems(readStoredArray('guestCartItems'));
+                setFavorites(readStoredArray('guestFavorites'));
+                return;
+            }
+
+            try {
+                const headers = requestHeaders(token);
+                const [cartResponse, favoriteResponse] = await Promise.all([
+                    fetch(`${API_URL}/api/account/cart`, { headers }),
+                    fetch(`${API_URL}/api/account/favorites`, { headers }),
+                ]);
+                const [cartPayload, favoritePayload] = await Promise.all([
+                    cartResponse.json(),
+                    favoriteResponse.json(),
+                ]);
+                if (!cartResponse.ok) throw new Error(cartPayload.message || 'Could not load your saved cart.');
+                if (!favoriteResponse.ok) throw new Error(favoritePayload.message || 'Could not load your favorites.');
+                if (!mounted || localStorage.getItem('authToken') !== token) return;
+
+                const remoteCart = (cartPayload.items || []).map(normalizeProduct);
+                const guestCart = readStoredArray('guestCartItems').map(normalizeProduct);
+                const cartById = new Map(remoteCart.map((item) => [productKey(item), item]));
+                guestCart.forEach((item) => {
+                    const id = productKey(item);
+                    if (!id) return;
+                    const existing = cartById.get(id);
+                    cartById.set(id, {
+                        ...(existing || item),
+                        quantity: (Number(existing?.quantity) || 0) + (Number(item.quantity) || 1),
+                    });
+                });
+
+                let cartAdjustedForStock = false;
+                const availableCart = [...cartById.values()].flatMap((item) => {
+                    const stock = Number(item.stock);
+                    if (item.inStock === false || (Number.isFinite(stock) && stock <= 0)) {
+                        cartAdjustedForStock = true;
+                        return [];
+                    }
+                    if (Number.isFinite(stock) && item.quantity > stock) {
+                        cartAdjustedForStock = true;
+                        return [{ ...item, quantity: stock }];
+                    }
+                    return [item];
+                });
+
+                const remoteFavorites = (favoritePayload.products || []).map(normalizeProduct);
+                const guestFavorites = readStoredArray('guestFavorites').map(normalizeProduct);
+                const favoritesById = new Map(remoteFavorites.map((item) => [productKey(item), item]));
+                guestFavorites.forEach((item) => {
+                    if (productKey(item)) favoritesById.set(productKey(item), item);
+                });
+
+                setCartItems(availableCart);
+                setFavorites([...favoritesById.values()]);
+                if (cartAdjustedForStock) {
+                    setNotification({
+                        isVisible: true,
+                        message: 'Your cart was updated because some items are no longer available in the requested quantity.',
+                        product: null,
+                        type: 'error',
+                    });
+                }
+                setSyncedAccountToken(token);
+                setAccountSyncReady(true);
+            } catch (error) {
+                if (!mounted || localStorage.getItem('authToken') !== token) return;
+                console.error('Account shopping data could not be synchronized:', error);
+                setNotification({
+                    isVisible: true,
+                    message: error instanceof Error ? error.message : 'Account shopping data could not be synchronized.',
+                    product: null,
+                    type: 'error',
+                });
+                setCartItems(readStoredArray('guestCartItems'));
+                setFavorites(readStoredArray('guestFavorites'));
+            }
+        };
+
+        const handleAuthChange = (event) => {
+            setAccountSyncReady(false);
+            setSyncedAccountToken(null);
+            setCartItems([]);
+            setFavorites([]);
+            if (event.detail?.reason === 'logout') {
+                localStorage.removeItem('guestCartItems');
+                localStorage.removeItem('guestFavorites');
+                localStorage.removeItem('cartItems');
+                localStorage.removeItem('favorites');
+            }
+            void loadAccountState();
+        };
+        window.addEventListener('velorian-auth-change', handleAuthChange);
+        void loadAccountState();
+        return () => {
+            mounted = false;
+            window.removeEventListener('velorian-auth-change', handleAuthChange);
+        };
+    }, []);
+
+    useEffect(() => {
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            localStorage.setItem('guestCartItems', JSON.stringify(cartItems));
+            return undefined;
+        }
+        if (!accountSyncReady || syncedAccountToken !== token) return undefined;
+
+        const timer = window.setTimeout(async () => {
+            if (localStorage.getItem('authToken') !== token) return;
+            try {
+                const response = await fetch(`${API_URL}/api/account/cart`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', ...requestHeaders(token) },
+                    body: JSON.stringify({
+                        items: cartItems.map((item) => ({
+                            productId: productKey(item),
+                            quantity: item.quantity || 1,
+                        })),
+                    }),
+                });
+                const payload = await response.json();
+                if (!response.ok) throw new Error(payload.message || 'Could not save your cart.');
+                if (localStorage.getItem('authToken') === token) {
+                    localStorage.removeItem('guestCartItems');
+                }
+            } catch (error) {
+                console.error('Cart synchronization failed:', error);
+                setNotification({
+                    isVisible: true,
+                    message: error instanceof Error ? error.message : 'Cart synchronization failed.',
+                    product: null,
+                    type: 'error',
+                });
+            }
+        }, 250);
+        return () => window.clearTimeout(timer);
+    }, [cartItems, accountSyncReady, syncedAccountToken]);
+
+    useEffect(() => {
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            localStorage.setItem('guestFavorites', JSON.stringify(favorites));
+            return undefined;
+        }
+        if (!accountSyncReady || syncedAccountToken !== token) return undefined;
+
+        const timer = window.setTimeout(async () => {
+            if (localStorage.getItem('authToken') !== token) return;
+            try {
+                const response = await fetch(`${API_URL}/api/account/favorites`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', ...requestHeaders(token) },
+                    body: JSON.stringify({ productIds: favorites.map(productKey) }),
+                });
+                const payload = await response.json();
+                if (!response.ok) throw new Error(payload.message || 'Could not save favorites.');
+                if (localStorage.getItem('authToken') === token) {
+                    localStorage.removeItem('guestFavorites');
+                }
+            } catch (error) {
+                console.error('Favorite synchronization failed:', error);
+                setNotification({
+                    isVisible: true,
+                    message: error instanceof Error ? error.message : 'Favorite synchronization failed.',
+                    product: null,
+                    type: 'error',
+                });
+            }
+        }, 250);
+        return () => window.clearTimeout(timer);
+    }, [favorites, accountSyncReady, syncedAccountToken]);
+
+    const cartItemsNumber = cartItems.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
 
     const showNotification = (message, product, type = 'success') => {
-        setNotification({
-            isVisible: true,
-            message,
-            product,
-            type
-        });
-
-        setTimeout(() => {
-            setNotification(prev => ({ ...prev, isVisible: false }));
+        setNotification({ isVisible: true, message, product, type });
+        window.setTimeout(() => {
+            setNotification((previous) => ({ ...previous, isVisible: false }));
         }, 3000);
     };
 
-    const handleClickLink = (e, category, name) => {
-        e.preventDefault();
-        handleFilter(category);
+    const handleClickLink = (event, category, name) => {
+        event?.preventDefault();
+        setCurrentFilter(category);
         setActiveLink(name);
     };
 
     const clearCartItem = (id) => {
-        const updatedCartItems = cartItems.filter(item => item.specid !== id);
-        setCartItems(updatedCartItems);
-        const removedCount = cartItems.length - updatedCartItems.length;
-        setCartItemsNumber(cartItemsNumber - removedCount);
-        setProductNumber(ProductNumber - removedCount);
-    }
+        setCartItems((items) => items.filter((item) => productKey(item) !== String(id)));
+    };
 
-    const ClearCart = () => {
-        setCartItems([]);
-        setCartItemsNumber(0);
-    }
+    const ClearCart = () => setCartItems([]);
 
-    const handleAddToCart = (product) => {
-        const existingItemIndex = cartItems.findIndex(
-            item => item.specid === product.specid && item.selectedSize === (product.selectedSize || selectedSize)
-        );
-
-        if (existingItemIndex >= 0) {
-            const updatedCartItems = [...cartItems];
-            if (!updatedCartItems[existingItemIndex].quantity) {
-                updatedCartItems[existingItemIndex].quantity = 1;
-            }
-            updatedCartItems[existingItemIndex].quantity += 1;
-            setCartItems(updatedCartItems);
-
-            showNotification('Added one more to your cart!', product, 'cart');
-        } else {
-            setCartItems([...cartItems, {
-                ...product,
-                quantity: 1,
-                selectedSize: product.selectedSize || selectedSize
-            }]);
-
-            showNotification('Added to your cart!', product, 'cart');
+    const handleAddToCart = (product, quantity = 1) => {
+        const selectedQuantity = Number(quantity);
+        const productId = productKey(product);
+        if (!productId || !Number.isSafeInteger(selectedQuantity) || selectedQuantity < 1) {
+            showNotification('Choose a valid quantity before adding this product.', product, 'error');
+            return false;
         }
 
-        setCartItemsNumber(cartItemsNumber + 1);
-        setProductNumber(ProductNumber + 1);
+        const availableStock = Number(product.stock);
+        const existing = cartItems.find((item) => productKey(item) === productId);
+        const nextQuantity = (Number(existing?.quantity) || 0) + selectedQuantity;
+        if (Number.isFinite(availableStock) && (!product.inStock || nextQuantity > availableStock)) {
+            showNotification(`Only ${Math.max(availableStock, 0)} unit(s) are currently available.`, product, 'error');
+            return false;
+        }
+
+        setCartItems((items) => {
+            const current = items.find((item) => productKey(item) === productId);
+            if (current) {
+                return items.map((item) => productKey(item) === productId
+                    ? { ...item, quantity: (Number(item.quantity) || 0) + selectedQuantity }
+                    : item);
+            }
+            return [...items, { ...product, quantity: selectedQuantity }];
+        });
+        showNotification(`${selectedQuantity} added to your cart.`, product, 'cart');
+        return true;
     };
 
-    const handleSizeSelect = (size) => {
-        setSelectedSize(size);
-    };
+    const handleSizeSelect = (size) => setSelectedSize(size);
 
     const decreaseQuantity = (productId) => {
-        const existingItemIndex = cartItems.findIndex(item => item.specid === productId);
-
-        if (existingItemIndex >= 0) {
-            const updatedCartItems = [...cartItems];
-            if (updatedCartItems[existingItemIndex].quantity > 1) {
-                updatedCartItems[existingItemIndex].quantity -= 1;
-                setCartItems(updatedCartItems);
-                setCartItemsNumber(cartItemsNumber - 1);
-                setProductNumber(ProductNumber - 1);
-            } else {
-                clearCartItem(productId);
-            }
-        }
+        setCartItems((items) => items
+            .map((item) => productKey(item) === String(productId)
+                ? { ...item, quantity: Math.max(0, (Number(item.quantity) || 1) - 1) }
+                : item)
+            .filter((item) => item.quantity > 0));
     };
 
     const toggleFavorite = (product) => {
-        const isFavorite = favorites.some(item => item.specid === product.specid);
-
-        if (isFavorite) {
-            setFavorites(favorites.filter(item => item.specid !== product.specid));
-            showNotification('Removed from favorites', product, 'success');
-        } else {
-            setFavorites([...favorites, product]);
-            showNotification('Added to favorites', product, 'success');
-        }
+        const id = productKey(product);
+        if (!id) return;
+        const exists = favorites.some((item) => productKey(item) === id);
+        setFavorites((items) => exists
+            ? items.filter((item) => productKey(item) !== id)
+            : [...items, product]);
+        showNotification(exists ? 'Removed from favorites.' : 'Added to favorites.', product);
     };
 
-    const isProductFavorite = (productId) => {
-        return favorites.some(item => item.specid === productId);
-    };
-
-    const handleFilter = (filter) => {
-        setCurrentFilter(filter);
-    }
-
-    const handleCheckout = (checkout) => {
-        setCheckout(!checkout);
-    }
-
+    const isProductFavorite = (id) => favorites.some((item) => productKey(item) === String(id));
+    const handleCheckout = (value) => setCheckout(Boolean(value));
     const getCurrentProductId = () => {
-        const path = window.location.pathname;
-        const match = path.match(/\/Product\/(\d+)/);
-        return match ? parseInt(match[1], 10) : null;
-    }
+        const match = window.location.pathname.match(/\/Product\/(\d+)/);
+        return match ? Number(match[1]) : null;
+    };
+    const getCartTotal = () => cartItems.reduce(
+        (total, item) => total + (Number(item.price) || 0) * (Number(item.quantity) || 1),
+        0,
+    );
 
     const value = {
         data,
+        productsLoading,
+        productsError,
         checkout,
         cartItems,
         cartItemsNumber,
-        ProductNumber,
+        ProductNumber: cartItemsNumber,
         currentFilter,
         handleAddToCart,
         decreaseQuantity,
-        handleFilter,
+        handleFilter: setCurrentFilter,
         handleCheckout,
         getCurrentProductId,
+        getCartTotal,
         ClearCart,
+        clearCart: ClearCart,
         clearCartItem,
         handleClickLink,
         activeLink,
@@ -223,7 +361,7 @@ const CartProvider = ({ children }) => {
         selectedSize,
         handleSizeSelect,
         notification,
-        showNotification
+        showNotification,
     };
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

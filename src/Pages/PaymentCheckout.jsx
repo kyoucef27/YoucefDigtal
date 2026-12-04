@@ -17,7 +17,7 @@ const PaymentCheckout = () => {
     formatExpiryDate,
     resetPayment 
   } = usePayment();
-  const { createOrder } = useOrders();
+  const { createOrder, error: orderError } = useOrders();
   
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [formData, setFormData] = useState({
@@ -34,6 +34,7 @@ const PaymentCheckout = () => {
     }
   });
   const [errors, setErrors] = useState({});
+  const [checkoutError, setCheckoutError] = useState('');
 
   const total = getCartTotal();
   const tax = total * 0.19; // 19% tax
@@ -89,15 +90,26 @@ const PaymentCheckout = () => {
     });
 
     if (paymentResult.success) {
-      // Create order
-      await createOrder({
-        items: cartItems,
+      const orderResult = await createOrder({
+        items: cartItems.map((item) => ({
+          productId: String(item.id || item._id || item.specid),
+          quantity: item.quantity || 1,
+        })),
         total: grandTotal,
-        paymentDetails: formData
+        customer: {
+          name: formData.cardName,
+          email: formData.email,
+          address: formData.billingAddress.street,
+          city: formData.billingAddress.city,
+        },
       });
-      
-      // Clear cart
-      clearCart();
+      if (orderResult.success) {
+        clearCart();
+        setCheckoutError('');
+      } else {
+        resetPayment();
+        setCheckoutError(orderResult.error || 'Order could not be saved.');
+      }
     }
   };
 
@@ -144,6 +156,11 @@ const PaymentCheckout = () => {
       
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
+          {(checkoutError || orderError) && (
+            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+              {checkoutError || orderError}
+            </div>
+          )}
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
             <button 

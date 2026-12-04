@@ -3,6 +3,7 @@ import { useCart as useOldCart } from './Hooks';
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus, FiMinus } from "react-icons/fi";
 import { Link } from 'react-router-dom';
+import { resolveAssetUrl } from '../lib/api';
 
 const PopContext = createContext();
 
@@ -34,7 +35,7 @@ const PopOverHook = ({ children }) => {
             <div key={index} className="px-2 py-2 border-b last:border-b-0 flex items-center space-x-2">
                 <Link to={`/Product/${item.specid}`} className="flex-shrink-0">
                     <img 
-                        src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${item.specid}.avif`} 
+                        src={resolveAssetUrl(item.pictures?.[0]) || '/product-placeholder.svg'}
                         alt={item.name} 
                         className="w-14 h-14 object-cover rounded"
                     />

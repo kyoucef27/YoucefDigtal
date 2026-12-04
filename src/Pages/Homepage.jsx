@@ -4,19 +4,15 @@ import NavBar from '../components/NavBar'
 import { ArrowRight, ShoppingBag, ArrowDownCircle, Zap, Shield, CheckCircle } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, EffectFade, Pagination } from 'swiper/modules';
-import { motion } from 'framer-motion';
-
+import { motion as Motion } from 'framer-motion';
 import { useCart } from '../Hooks/Hooks';
 
 const Homepage = () => {
-    const [loaded, setLoaded] = useState(false);
     const [featuredProducts, setFeaturedProducts] = useState([]);
     const { data } = useCart();
     const Products = data;
     
     useEffect(() => {
-        setLoaded(true);
-
         const featured = [...Products]
             .sort((a, b) => b.stars - a.stars)
             .slice(0, 5);
@@ -61,7 +57,7 @@ const Homepage = () => {
             <div className="relative bg-gradient-to-br from-purple-900 via-indigo-900 to-cyan-900 overflow-hidden min-h-[90vh] flex items-center">
                 <div className="absolute inset-0 bg-grid-pattern opacity-10 z-[1]"></div>
 
-                <motion.div
+                <Motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 0.3 }}
                     transition={{ delay: 0.5, duration: 1.5 }}
@@ -69,13 +65,13 @@ const Homepage = () => {
                     style={{
                         backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.3), transparent 50%), radial-gradient(circle at 40% 80%, rgba(168, 85, 247, 0.4), transparent 50%)'
                     }}
-                ></motion.div>
+                ></Motion.div>
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent z-[3]"></div>
 
                 <div className="container mx-auto px-4 relative z-[5]">
                     <div className="max-w-5xl mx-auto text-center">
-                        <motion.div
+                        <Motion.div
                             initial={{ scale: 0, rotate: -180 }}
                             animate={{ scale: 1, rotate: 0 }}
                             transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.2 }}
@@ -84,44 +80,44 @@ const Homepage = () => {
                             <div className="inline-flex items-center justify-center p-5 bg-gradient-to-br from-purple-500 to-cyan-500 rounded-2xl shadow-2xl">
                                 <ShoppingBag size={56} className="text-white" />
                             </div>
-                        </motion.div>
+                        </Motion.div>
 
-                        <motion.h1
+                        <Motion.h1
                             initial={{ opacity: 0, y: 40 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5, duration: 0.8 }}
                             className="text-6xl md:text-8xl font-extrabold mb-6 text-white leading-tight"
                         >
                             <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-300 via-cyan-300 to-blue-300 drop-shadow-lg">
-                                YoucefDigital
+                                Velorian
                             </span>
-                        </motion.h1>
+                        </Motion.h1>
 
-                        <motion.p
+                        <Motion.p
                             initial={{ opacity: 0, y: 40 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.7, duration: 0.8 }}
                             className="text-xl md:text-3xl text-cyan-100 mb-4 max-w-3xl mx-auto font-semibold"
                         >
                             Your Premium Digital Marketplace
-                        </motion.p>
+                        </Motion.p>
 
-                        <motion.p
+                        <Motion.p
                             initial={{ opacity: 0, y: 40 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.9, duration: 0.8 }}
                             className="text-lg md:text-xl text-purple-200 mb-10 max-w-2xl mx-auto"
                         >
                             Get access to streaming accounts, gaming subscriptions, and premium software licenses
-                        </motion.p>
+                        </Motion.p>
 
-                        <motion.div
+                        <Motion.div
                             className="flex flex-col sm:flex-row justify-center gap-5"
                             variants={containerVariants}
                             initial="hidden"
                             animate="show"
                         >
-                            <motion.div variants={itemVariants}>
+                            <Motion.div variants={itemVariants}>
                                 <Link
                                     to="/Products"
                                     className="px-10 py-5 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-2xl hover:shadow-purple-500/50 transition-all transform hover:scale-105 hover:from-purple-600 hover:to-cyan-600"
@@ -129,21 +125,21 @@ const Homepage = () => {
                                     Browse Products
                                     <ArrowRight size={20} />
                                 </Link>
-                            </motion.div>
+                            </Motion.div>
 
-                            <motion.div variants={itemVariants}>
+                            <Motion.div variants={itemVariants}>
                                 <Link
                                     to="/favorites"
                                     className="px-10 py-5 bg-white/10 backdrop-blur-sm text-white rounded-xl font-bold border-2 border-white/30 flex items-center justify-center shadow-xl hover:bg-white/20 transition-all transform hover:scale-105"
                                 >
                                     View Favorites
                                 </Link>
-                            </motion.div>
-                        </motion.div>
+                            </Motion.div>
+                        </Motion.div>
                     </div>
                 </div>
 
-                <motion.div
+                <Motion.div
                     initial={{ y: 100, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 1.5, duration: 0.8 }}
@@ -151,13 +147,13 @@ const Homepage = () => {
                 >
                     <p className="mb-2 text-sm font-medium text-cyan-200">Explore More</p>
                     <ArrowDownCircle className="animate-bounce mx-auto text-cyan-300" size={32} />
-                </motion.div>
+                </Motion.div>
             </div>
 
             {/* Featured Products Section */}
             <div className="bg-gradient-to-b from-gray-50 via-white to-purple-50 py-20 overflow-x-hidden">
                 <div className="container mx-auto px-4">
-                    <motion.div
+                    <Motion.div
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8 }}
@@ -170,7 +166,7 @@ const Homepage = () => {
                         <p className="text-gray-600 text-lg max-w-2xl mx-auto">
                             Most popular accounts and subscriptions trusted by thousands
                         </p>
-                    </motion.div>
+                    </Motion.div>
 
                     <Swiper
                         modules={[Autoplay, Pagination, EffectFade]}
@@ -191,7 +187,7 @@ const Homepage = () => {
                     >
                         {featuredProducts.map((product) => (
                             <SwiperSlide key={product.specid} className="h-auto">
-                                <motion.div
+                                <Motion.div
                                     whileHover={{ y: -10, scale: 1.03 }}
                                     transition={{ duration: 0.3 }}
                                     className="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-purple-200 h-full border border-purple-100"
@@ -199,7 +195,7 @@ const Homepage = () => {
                                     <Link to={`/Product/${product.specid}`} className="block relative">
                                         <div className="aspect-square overflow-hidden bg-gradient-to-br from-purple-100 to-cyan-100">
                                             <img
-                                                src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${product.specid}.avif`}
+                                                src={product.pictures?.[0] || '/product-placeholder.svg'}
                                                 alt={product.name}
                                                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
                                             />
@@ -212,7 +208,7 @@ const Homepage = () => {
                                         <h3 className="font-bold text-gray-800 mb-2 truncate">{product.name}</h3>
                                         <p className="text-purple-600 font-bold text-lg">{product.price} DA</p>
                                     </div>
-                                </motion.div>
+                                </Motion.div>
                             </SwiperSlide>
                         ))}
                     </Swiper>
@@ -223,7 +219,7 @@ const Homepage = () => {
             <div className="bg-gradient-to-b from-purple-50 to-white py-24 px-4 overflow-x-hidden">
                 <div className="container mx-auto">
                     <h2 className="text-4xl md:text-5xl font-bold text-center mb-6 reveal transform translate-y-10 opacity-0 transition-all duration-1000 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-cyan-600">
-                        Why Choose YoucefDigtal?
+                        Why Choose Velorian?
                     </h2>
                     <p className="text-center text-gray-600 text-lg mb-16">The best platform for all your digital needs</p>
 
@@ -242,7 +238,7 @@ const Homepage = () => {
                                 gradient: "from-green-400 to-emerald-500"
                             }
                         ].map((feature, index) => (
-                            <motion.div
+                            <Motion.div
                                 key={index}
                                 className="bg-white p-10 rounded-2xl shadow-xl text-center reveal transform translate-y-10 opacity-0 transition-all duration-1000 border border-purple-100"
                                 style={{ transitionDelay: `${0.2 * index}s` }}
@@ -256,7 +252,7 @@ const Homepage = () => {
                                 </div>
                                 <h3 className="text-2xl font-bold mb-4 text-gray-800">{feature.title}</h3>
                                 <p className="text-gray-600 text-base leading-relaxed">{feature.description}</p>
-                            </motion.div>
+                            </Motion.div>
                         ))}
                     </div>
                 </div>
@@ -273,7 +269,7 @@ const Homepage = () => {
                             { value: '5+', label: 'Premium Platforms', icon: '⭐' },
                             { value: '99%', label: 'Success Rate', icon: '✓' },
                         ].map((stat, index) => (
-                            <motion.div
+                            <Motion.div
                                 key={index}
                                 initial={{ opacity: 0, y: 30 }}
                                 whileInView={{ opacity: 1, y: 0 }}
@@ -284,7 +280,7 @@ const Homepage = () => {
                                 <div className="text-4xl mb-3">{stat.icon}</div>
                                 <div className="text-4xl md:text-6xl font-bold mb-2">{stat.value}</div>
                                 <p className="text-purple-100 font-medium">{stat.label}</p>
-                            </motion.div>
+                            </Motion.div>
                         ))}
                     </div>
                 </div>
@@ -297,7 +293,7 @@ const Homepage = () => {
                         Start Your Digital Journey Today
                     </h2>
                     <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12 leading-relaxed">
-                        Join tens of satisfied customers who trust YoucefDigtal for their premium digital products. Get instant access to the best streaming services, gaming subscriptions, and software licenses at cheap prices.
+                        Discover streaming services, gaming subscriptions, and software licenses in one place.
                     </p>
                     <Link
                         to="/Products"

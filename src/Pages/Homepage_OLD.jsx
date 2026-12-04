@@ -184,7 +184,7 @@ const Homepage = () => {
                                     <Link to={`/Product/${product.specid}`} className="block relative">
                                         <div className="aspect-square overflow-hidden">
                                             <img
-                                                src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${product.specid}.jpg`}
+                                                src={product.pictures?.[0] || '/product-placeholder.svg'}
                                                 alt={product.name}
                                                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
                                             />
