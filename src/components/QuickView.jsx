@@ -1,25 +1,20 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../Hooks/Hooks';
 import { FaStar } from 'react-icons/fa';
 
 const QuickView = ({ product, isOpen, onClose }) => {
-    const { handleAddToCart, toggleFavorite, isProductFavorite, selectedSize, handleSizeSelect } = useCart();
+    const { handleAddToCart, toggleFavorite, isProductFavorite } = useCart();
     const [addedToCart, setAddedToCart] = useState(false);
+    const [quantity, setQuantity] = useState(1);
     const isFavorite = isProductFavorite(product?.specid || 0);
-    const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
     if (!product) return null;
 
     const handleAddToCartClick = () => {
-        const productWithSize = {
-            ...product,
-            selectedSize: selectedSize
-        };
-
-        handleAddToCart(productWithSize);
+        handleAddToCart(product, quantity);
 
         setAddedToCart(true);
         setTimeout(() => {
@@ -40,14 +35,14 @@ const QuickView = ({ product, isOpen, onClose }) => {
     return (
         <AnimatePresence>
             {isOpen && (
-                <motion.div
+                <Motion.div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
                     variants={backdropVariants}
                     initial="hidden"
                     animate="visible"
                     exit="hidden"
                 >
-                    <motion.div
+                    <Motion.div
                         className="bg-white rounded-xl overflow-hidden max-w-4xl w-full max-h-[90vh] shadow-2xl"
                         variants={modalVariants}
                         initial="hidden"
@@ -58,7 +53,7 @@ const QuickView = ({ product, isOpen, onClose }) => {
                             <div className="w-full md:w-1/2 relative">
                                 <div className="aspect-square overflow-hidden">
                                     <img
-                                        src={product.pictures?.[0] || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${product.specid}.avif`}
+                                        src={product.pictures?.[0] || '/product-placeholder.svg'}
                                         alt={product.name}
                                         className="w-full h-full object-cover"
                                     />
@@ -92,38 +87,34 @@ const QuickView = ({ product, isOpen, onClose }) => {
                                 <p className="text-gray-600 mb-6">{product.desc}</p>
 
                                 <div className="mb-6">
-                                    <h3 className="text-sm font-medium text-gray-700 mb-2">Select Size</h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {sizes.map(size => (
-                                            <motion.button
-                                                whileHover={{ scale: 1.05 }}
-                                                whileTap={{ scale: 0.95 }}
-                                                key={size}
-                                                className={`h-9 w-9 rounded-md flex items-center justify-center border ${selectedSize === size
-                                                    ? 'bg-indigo-600 text-white border-indigo-600'
-                                                    : 'border-gray-300 text-gray-700 hover:border-indigo-400'
-                                                    } transition-colors`}
-                                                onClick={() => handleSizeSelect(size)}
-                                            >
-                                                {size}
-                                            </motion.button>
-                                        ))}
-                                    </div>
+                                    <label htmlFor="quick-view-quantity" className="block text-sm font-medium text-gray-700 mb-2">
+                                        Quantity
+                                    </label>
+                                    <input
+                                        id="quick-view-quantity"
+                                        type="number"
+                                        min="1"
+                                        max={product.stock}
+                                        value={quantity}
+                                        onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
+                                        className="w-24 rounded-md border border-gray-300 px-3 py-2"
+                                    />
                                 </div>
 
                                 <div className="flex gap-3 mb-6">
-                                    <motion.button
+                                    <Motion.button
                                         whileHover={{ scale: 1.03 }}
                                         whileTap={{ scale: 0.97 }}
                                         onClick={handleAddToCartClick}
                                         className={`flex-1 py-3 flex items-center justify-center gap-2 rounded-md font-medium text-white ${addedToCart ? 'bg-green-600' : 'bg-indigo-600 hover:bg-indigo-700'
                                             } transition-colors`}
+                                        disabled={!product.inStock || product.stock < quantity || product.stock < 1}
                                     >
                                         <ShoppingBag size={16} />
                                         {addedToCart ? 'Added!' : 'Add to Cart'}
-                                    </motion.button>
+                                    </Motion.button>
 
-                                    <motion.button
+                                    <Motion.button
                                         whileHover={{ scale: 1.1 }}
                                         whileTap={{ scale: 0.9 }}
                                         onClick={() => toggleFavorite(product)}
@@ -135,7 +126,7 @@ const QuickView = ({ product, isOpen, onClose }) => {
                                             color={isFavorite ? "#ef4444" : "#71717a"}
                                             size={18}
                                         />
-                                    </motion.button>
+                                    </Motion.button>
                                 </div>
 
                                 <Link
@@ -146,8 +137,8 @@ const QuickView = ({ product, isOpen, onClose }) => {
                                 </Link>
                             </div>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </Motion.div>
+                </Motion.div>
             )}
         </AnimatePresence>
     );

@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../Hooks/Hooks';
 import { Heart, ShoppingBag, Eye, TrendingUp } from 'lucide-react';
-
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 
 const Card = ({ 
     productName, 
@@ -11,24 +10,22 @@ const Card = ({
     ProductDisc, 
     ID, 
     onAddToCart, 
-    ProductNumber, 
     imgLink, 
     views, 
-    FullDesc, 
-    starNumber, 
-    onToggleCompare,
-    isInCompare,
     productPlatform,
     subscriptionDuration,
-    productCategory,
+    product: productRecord,
+    stock,
+    inStock = true,
     viewMode = 'grid'
 }) => {
     const navigate = useNavigate();
     const { toggleFavorite, isProductFavorite, data } = useCart();
-    const product = { specid: ID, name: productName, price: productPrice, desc: ProductDisc };
+    const product = productRecord || { specid: ID, name: productName, price: productPrice, desc: ProductDisc };
     const isFavorite = isProductFavorite(ID);
     const [isHovered, setIsHovered] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
+    const [quantity, setQuantity] = useState(1);
 
     const updateViews = (id) => {
         const currentViews = parseInt(localStorage.getItem(`product_${id}_views`)) || views;
@@ -62,7 +59,7 @@ const Card = ({
     // List view layout
     if (viewMode === 'list') {
         return (
-            <motion.div 
+            <Motion.div
                 whileHover={{ x: 5 }}
                 transition={{ duration: 0.2 }}
                 className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex h-32"
@@ -78,12 +75,12 @@ const Card = ({
                         <div className={`absolute inset-0 bg-gray-200 ${imageLoaded ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}></div>
                         <img
                             className="w-full h-full object-cover"
-                            src={imgLink || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${ID}.avif`}
+                            src={imgLink || '/product-placeholder.svg'}
                             alt={productName}
                             onLoad={() => setImageLoaded(true)}
                             onError={(e) => {
                                 e.target.onerror = null;
-                                e.target.src = 'https://via.placeholder.com/400x500?text=No+Image';
+                                e.target.src = '/product-placeholder.svg';
                             }}
                         />
                     </div>
@@ -114,6 +111,9 @@ const Card = ({
                             <div className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-cyan-600 text-xl whitespace-nowrap">
                                 {productPrice} DA
                             </div>
+                            <p className="text-xs text-gray-500">
+                                {Number.isInteger(stock) && stock > 0 ? `${stock} available` : 'Out of stock'}
+                            </p>
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -131,12 +131,22 @@ const Card = ({
                                 />
                             </button>
 
+                            <input
+                                aria-label={`Quantity for ${productName}`}
+                                type="number"
+                                min="1"
+                                max={stock}
+                                value={quantity}
+                                onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
+                                className="w-16 rounded border border-gray-300 px-2 py-2 text-sm"
+                            />
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    onAddToCart();
+                                    onAddToCart(quantity);
                                 }}
-                                className="rounded-lg bg-gradient-to-r from-purple-600 to-cyan-600 px-4 py-2 text-sm font-bold text-white shadow-md hover:from-purple-700 hover:to-cyan-700 transition-all flex items-center"
+                                disabled={!inStock || stock === 0}
+                                className="rounded-lg bg-gradient-to-r from-purple-600 to-cyan-600 px-4 py-2 text-sm font-bold text-white shadow-md hover:from-purple-700 hover:to-cyan-700 transition-all flex items-center disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <ShoppingBag size={16} className="mr-2" />
                                 Add to cart
@@ -144,13 +154,13 @@ const Card = ({
                         </div>
                     </div>
                 </div>
-            </motion.div>
+            </Motion.div>
         );
     }
 
     // Grid view layout (default)
     return (
-        <motion.div 
+        <Motion.div
             whileHover={{ y: -5 }}
             transition={{ duration: 0.2 }}
             className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300"
@@ -165,13 +175,13 @@ const Card = ({
                     <div className={`absolute inset-0 bg-gray-200 ${imageLoaded ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}></div>
                     <img
                         className="w-full h-full object-cover transition-transform duration-700 ease-out"
-                        src={imgLink || `https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${ID}.avif`}
+                        src={imgLink || '/product-placeholder.svg'}
                         alt={productName}
                         style={{ transform: isHovered ? 'scale(1.08)' : 'scale(1)' }}
                         onLoad={() => setImageLoaded(true)}
                         onError={(e) => {
                             e.target.onerror = null;
-                            e.target.src = 'https://via.placeholder.com/400x500?text=No+Image';
+                            e.target.src = '/product-placeholder.svg';
                         }}
                     />
                 </div>
@@ -232,20 +242,35 @@ const Card = ({
                     <h3 className="text-lg font-bold text-gray-800 mb-1 truncate">{productName}</h3>
                     <p className="text-gray-500 text-sm mb-2 line-clamp-2">{ProductDisc}</p>
                     <div className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-cyan-600 mb-3 text-lg">{productPrice} DA</div>
+                    <p className="mb-3 text-xs text-gray-500">
+                        {Number.isInteger(stock) && stock > 0 ? `${stock} available` : 'Out of stock'}
+                    </p>
                 </div>
 
-                <button
+                <div className="flex gap-2">
+                    <input
+                        aria-label={`Quantity for ${productName}`}
+                        type="number"
+                        min="1"
+                        max={stock}
+                        value={quantity}
+                        onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
+                        className="w-20 rounded-lg border border-gray-300 px-2 text-center text-sm"
+                    />
+                    <button
                     onClick={(e) => {
                         e.stopPropagation();
-                        onAddToCart();
+                        onAddToCart(quantity);
                     }}
-                    className="w-full rounded-lg bg-gradient-to-r from-purple-600 to-cyan-600 px-3 py-2.5 text-sm font-bold text-white shadow-lg hover:from-purple-700 hover:to-cyan-700 transition-all flex items-center justify-center transform hover:scale-105"
-                >
-                    <ShoppingBag size={16} className="mr-2" />
-                    Add to cart
-                </button>
+                    disabled={!inStock || stock === 0}
+                    className="flex-1 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-600 px-3 py-2.5 text-sm font-bold text-white shadow-lg hover:from-purple-700 hover:to-cyan-700 transition-all flex items-center justify-center transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <ShoppingBag size={16} className="mr-2" />
+                        {inStock && stock !== 0 ? 'Add to cart' : 'Out of stock'}
+                    </button>
+                </div>
             </div>
-        </motion.div>
+        </Motion.div>
     );
 }
 

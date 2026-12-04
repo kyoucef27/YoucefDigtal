@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import Checkout from './Pages/Checkout'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { useCart } from './Hooks/Hooks'
@@ -9,10 +9,19 @@ import Favorites from './Pages/Favorites'
 import Profile from './Pages/Profile'
 import PaymentCheckout from './Pages/PaymentCheckout'
 import OrderTracking from './Pages/OrderTracking'
-import AdminDashboard from './Pages/AdminDashboard'
 import Login from './Pages/Login'
 import Signup from './Pages/Signup'
 import CartNotification from './components/CartNotification'
+import { OPS_DASHBOARD_URL } from './lib/api'
+
+const AdminRedirect = () => {
+    useEffect(() => {
+        window.location.replace(OPS_DASHBOARD_URL);
+    }, []);
+
+    return null;
+};
+
 const App = () => {
     const { cartItems, notification } = useCart();
     
@@ -29,7 +38,7 @@ const App = () => {
                     <Route path="/favorites" element={<Favorites />} />
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/orders" element={<OrderTracking />} />
-                    <Route path="/admin" element={<AdminDashboard />} />
+                    <Route path="/admin" element={<AdminRedirect />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                 </Routes>

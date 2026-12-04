@@ -5,7 +5,7 @@ import NavBar from '../components/NavBar';
 import { useOrders } from '../Hooks/useOrders';
 
 const OrderTracking = () => {
-  const { orders, loading } = useOrders();
+  const { orders, loading, error } = useOrders();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
 
@@ -128,6 +128,9 @@ const OrderTracking = () => {
                             <p className="text-gray-600">{item.platform}</p>
                             <p className="text-sm text-gray-500 capitalize">
                               Delivery: {item.deliveryMethod.replace('_', ' ')}
+                            </p>
+                            <p className="text-sm text-gray-500">
+                              Remaining stock: {Number.isInteger(item.stock) ? item.stock : 'Unavailable'}
                             </p>
                           </div>
                           <span className="font-semibold text-lg">{item.price.toLocaleString()} DA</span>
@@ -277,6 +280,12 @@ const OrderTracking = () => {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Tracking</h1>
             <p className="text-gray-600">Track your digital product orders and access your purchases</p>
           </div>
+
+          {error && (
+            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+              {error}
+            </div>
+          )}
 
           {/* Search */}
           <div className="mb-6">

@@ -84,7 +84,7 @@ const Login = ({ isOpen, onClose, onSwitchToSignup, onLoginSuccess }) => {
             <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-cyan-600">
               Welcome Back
             </h2>
-            <p className="text-gray-600 mt-2">Sign in to your DigitalVault account</p>
+            <p className="text-gray-600 mt-2">Sign in to your Velorian account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">

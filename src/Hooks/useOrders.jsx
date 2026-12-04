@@ -1,6 +1,30 @@
 import { useState, useEffect } from 'react';
 import { API_URL } from '../lib/api';
 
+const authHeaders = () => {
+  const token = localStorage.getItem('authToken');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const normalizeOrder = (order) => ({
+  ...order,
+  id: String(order.id),
+  date: order.createdAt || order.timestamp,
+  trackingSteps: (order.statusHistory || []).map((step) => ({
+    status: step.status,
+    date: step.timestamp,
+    completed: true,
+  })),
+  items: (order.items || []).map((item) => ({
+    ...item,
+    name: item.product?.name || `Product ${item.productId}`,
+    price: item.product?.price || 0,
+    platform: item.product?.platform || '',
+    deliveryMethod: item.product?.deliveryMethod || 'email',
+    stock: item.product?.stock,
+  })),
+});
+
 export const useOrders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -9,168 +33,91 @@ export const useOrders = () => {
   const fetchOrders = async () => {
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await fetch(`${API_URL}/api/order`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
-        }
+        headers: authHeaders(),
       });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setOrders(data.orders);
-      } else {
-        throw new Error('Failed to fetch orders');
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to fetch orders.');
       }
-    } catch (error) {
-      // Mock orders for demo
-      const mockOrders = [
-        {
-          id: 'ORD-001',
-          date: '2024-11-15',
-          total: 2500,
-          status: 'delivered',
-          trackingSteps: [
-            { status: 'confirmed', date: '2024-11-15 10:30', completed: true },
-            { status: 'processing', date: '2024-11-15 11:00', completed: true },
-            { status: 'delivered', date: '2024-11-15 11:15', completed: true }
-          ],
-          items: [
-            { 
-              name: 'Netflix Premium Account', 
-              price: 1500, 
-              platform: 'Netflix',
-              deliveryMethod: 'email',
-              accountDetails: {
-                email: 'premium.user@netflix.com',
-                password: 'SecurePass123'
-              }
-            },
-            { 
-              name: 'Spotify Premium', 
-              price: 1000, 
-              platform: 'Spotify',
-              deliveryMethod: 'email',
-              accountDetails: {
-                email: 'premium.user@spotify.com',
-                password: 'MusicPass456'
-              }
-            }
-          ]
-        },
-        {
-          id: 'ORD-002',
-          date: '2024-11-14',
-          total: 3000,
-          status: 'processing',
-          trackingSteps: [
-            { status: 'confirmed', date: '2024-11-14 15:20', completed: true },
-            { status: 'processing', date: '2024-11-14 15:25', completed: true },
-            { status: 'delivered', date: '', completed: false }
-          ],
-          items: [
-            { 
-              name: 'PlayStation Plus', 
-              price: 3000, 
-              platform: 'PlayStation',
-              deliveryMethod: 'code',
-              redeemCode: 'PSPLUS-XXXX-YYYY-ZZZZ'
-            }
-          ]
-        }
-      ];
-      setOrders(mockOrders);
+      setOrders((data.orders || []).map(normalizeOrder));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Failed to fetch orders.');
+    } finally {
+      setLoading(false);
     }
-    
-    setLoading(false);
   };
 
   const createOrder = async (orderData) => {
     setLoading(true);
-    
+    setError('');
+
     try {
+      const idempotencyKey =
+        sessionStorage.getItem('activeOrderIdempotencyKey') || crypto.randomUUID();
+      sessionStorage.setItem('activeOrderIdempotencyKey', idempotencyKey);
+
       const response = await fetch(`${API_URL}/api/order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+          'Idempotency-Key': idempotencyKey,
+          ...authHeaders(),
         },
-        body: JSON.stringify(orderData)
+        body: JSON.stringify({ order: orderData }),
       });
-
-      if (response.ok) {
-        const newOrder = await response.json();
-        setOrders(prev => [newOrder, ...prev]);
-        return { success: true, order: newOrder };
-      } else {
-        throw new Error('Failed to create order');
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to create order.');
       }
-    } catch (error) {
-      // Mock successful order creation for demo
-      const newOrder = {
-        id: `ORD-${Date.now()}`,
-        date: new Date().toISOString().split('T')[0],
-        total: orderData.total,
-        status: 'confirmed',
-        items: orderData.items,
-        trackingSteps: [
-          { status: 'confirmed', date: new Date().toISOString(), completed: true },
-          { status: 'processing', date: '', completed: false },
-          { status: 'delivered', date: '', completed: false }
-        ]
-      };
-      
-      setOrders(prev => [newOrder, ...prev]);
+
+      sessionStorage.removeItem('activeOrderIdempotencyKey');
+      const order = normalizeOrder(data.order);
+      setOrders((previous) => [order, ...previous.filter((existing) => existing.id !== order.id)]);
+      return { success: true, order };
+    } catch (requestError) {
+      const message = requestError instanceof Error ? requestError.message : 'Failed to create order.';
+      setError(message);
+      return { success: false, error: message };
+    } finally {
       setLoading(false);
-      return { success: true, order: newOrder };
     }
-    
-    setLoading(false);
   };
 
   const updateOrderStatus = async (orderId, status) => {
     try {
-      const response = await fetch(`${API_URL}/api/order/${orderId}/status`, {
+      const response = await fetch(`${API_URL}/api/order/status/${orderId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+          ...authHeaders(),
         },
-        body: JSON.stringify({ status })
+        body: JSON.stringify({ status }),
       });
-
-      if (response.ok) {
-        setOrders(prev => prev.map(order => 
-          order.id === orderId 
-            ? { ...order, status }
-            : order
-        ));
-        return { success: true };
-      } else {
-        throw new Error('Failed to update order status');
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to update order status.');
       }
-    } catch (error) {
-      // Mock successful update for demo
-      setOrders(prev => prev.map(order => 
-        order.id === orderId 
-          ? { ...order, status }
-          : order
-      ));
+
+      const order = normalizeOrder(data.order);
+      setOrders((previous) => previous.map((entry) => entry.id === order.id ? order : entry));
+      setError('');
       return { success: true };
+    } catch (requestError) {
+      const message =
+        requestError instanceof Error ? requestError.message : 'Failed to update order status.';
+      setError(message);
+      return { success: false, error: message };
     }
   };
 
-  const getOrderById = (orderId) => {
-    return orders.find(order => order.id === orderId);
-  };
-
-  const getOrdersByStatus = (status) => {
-    return orders.filter(order => order.status === status);
-  };
+  const getOrderById = (orderId) => orders.find((order) => order.id === String(orderId));
+  const getOrdersByStatus = (status) => orders.filter((order) => order.status === status);
 
   useEffect(() => {
-    fetchOrders();
+    void fetchOrders();
   }, []);
 
   return {
@@ -182,6 +129,6 @@ export const useOrders = () => {
     updateOrderStatus,
     getOrderById,
     getOrdersByStatus,
-    refetch: fetchOrders
+    refetch: fetchOrders,
   };
 };

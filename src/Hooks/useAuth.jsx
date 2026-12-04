@@ -1,151 +1,106 @@
 import { useState, useEffect } from 'react';
 import { API_URL } from '../lib/api';
 
+function dispatchAuthChange(reason) {
+  window.dispatchEvent(new CustomEvent('velorian-auth-change', { detail: { reason } }));
+}
+
 export const useAuth = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    checkAuthStatus();
-  }, []);
-
-  const checkAuthStatus = () => {
-    try {
-      const userData = localStorage.getItem('user');
-      const token = localStorage.getItem('authToken');
-      
-      if (userData && token) {
-        setUser(JSON.parse(userData));
+    const syncUser = () => {
+      try {
+        const userData = localStorage.getItem('user');
+        const token = localStorage.getItem('authToken');
+        setUser(userData && token ? JSON.parse(userData) : null);
+      } catch (readError) {
+        console.error('Auth check failed:', readError);
+        setError('Stored sign-in data is invalid. Please sign in again.');
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('user');
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Auth check failed:', error);
-    }
-    setLoading(false);
-  };
+    };
+
+    syncUser();
+    window.addEventListener('velorian-auth-change', syncUser);
+    return () => window.removeEventListener('velorian-auth-change', syncUser);
+  }, []);
 
   const login = async (credentials) => {
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(credentials)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credentials),
       });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Invalid credentials.');
 
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('authToken', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        setUser(data.user);
-        return { success: true };
-      } else {
-        throw new Error('Invalid credentials');
-      }
-    } catch (error) {
-      // Mock successful login for demo
-      const mockUser = {
-        id: 1,
-        name: credentials.email.split('@')[0],
-        email: credentials.email
-      };
-      
-      localStorage.setItem('authToken', 'mock-token-' + Date.now());
-      localStorage.setItem('user', JSON.stringify(mockUser));
-      setUser(mockUser);
-      
-      setLoading(false);
+      localStorage.setItem('authToken', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      setUser(data.user);
+      dispatchAuthChange('login');
       return { success: true };
+    } catch (requestError) {
+      const message = requestError instanceof Error ? requestError.message : 'Sign-in failed.';
+      setError(message);
+      return { success: false, error: message };
+    } finally {
+      setLoading(false);
     }
-    
-    setLoading(false);
   };
 
-  const register = async (userData) => {
+  const register = async ({ name, email, password }) => {
     setLoading(true);
     setError('');
-    
-    try {
-      // Placeholder API call - replace with actual registration
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(userData)
-      });
 
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('authToken', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        setUser(data.user);
-        return { success: true };
-      } else {
-        throw new Error('Registration failed');
-      }
-    } catch (error) {
-      // Mock successful registration for demo
-      const mockUser = {
-        id: Date.now(),
-        name: userData.name,
-        email: userData.email
-      };
-      
-      localStorage.setItem('authToken', 'mock-token-' + Date.now());
-      localStorage.setItem('user', JSON.stringify(mockUser));
-      setUser(mockUser);
-      
-      setLoading(false);
+    try {
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Account registration failed.');
+
+      localStorage.setItem('authToken', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      setUser(data.user);
+      dispatchAuthChange('login');
       return { success: true };
+    } catch (requestError) {
+      const message = requestError instanceof Error ? requestError.message : 'Account registration failed.';
+      setError(message);
+      return { success: false, error: message };
+    } finally {
+      setLoading(false);
     }
-    
-    setLoading(false);
   };
 
   const logout = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('user');
+    localStorage.removeItem('guestCartItems');
+    localStorage.removeItem('guestFavorites');
+    localStorage.removeItem('cartItems');
+    localStorage.removeItem('favorites');
     setUser(null);
+    dispatchAuthChange('logout');
   };
 
-  const updateProfile = async (profileData) => {
-    setLoading(true);
-    
-    try {
-      // Placeholder API call - replace with actual profile update
-      const response = await fetch('/api/user/profile', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
-        },
-        body: JSON.stringify(profileData)
-      });
-
-      if (response.ok) {
-        const updatedUser = await response.json();
-        localStorage.setItem('user', JSON.stringify(updatedUser));
-        setUser(updatedUser);
-        return { success: true };
-      } else {
-        throw new Error('Profile update failed');
-      }
-    } catch (error) {
-      // Mock successful update for demo
-      const updatedUser = { ...user, ...profileData };
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      setUser(updatedUser);
-      
-      setLoading(false);
-      return { success: true };
-    }
-    
-    setLoading(false);
+  const updateProfile = async () => {
+    const message = 'Profile updates are not available through the configured API.';
+    setError(message);
+    return { success: false, error: message };
   };
 
   return {
@@ -156,6 +111,6 @@ export const useAuth = () => {
     register,
     logout,
     updateProfile,
-    isAuthenticated: !!user
+    isAuthenticated: !!user,
   };
 };

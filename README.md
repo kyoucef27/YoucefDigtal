@@ -56,7 +56,7 @@ Follow these instructions to get a copy of the project up and running on your lo
 
 4. Open your browser and navigate to:
    ```
-   http://localhost:5173
+   http://127.0.0.1:5173
    ```
 
 ## Building for Production

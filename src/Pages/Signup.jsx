@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Mail, Lock, User, ArrowLeft } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import NavBar from '../components/NavBar';
 import { useAuth } from '../Hooks/useAuth';
@@ -34,8 +34,8 @@ const Signup = () => {
 
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
     }
 
     if (!formData.confirmPassword) {
@@ -75,7 +75,7 @@ const Signup = () => {
       <NavBar />
       
       <div className="container mx-auto px-4 py-16">
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="max-w-md mx-auto"
@@ -92,7 +92,7 @@ const Signup = () => {
               <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent mb-2">
                 Create Account
               </h1>
-              <p className="text-gray-600">Join DigitalVault today</p>
+              <p className="text-gray-600">Join Velorian today</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -249,7 +249,7 @@ const Signup = () => {
               </p>
             </div>
           </div>
-        </motion.div>
+        </Motion.div>
       </div>
     </div>
   );

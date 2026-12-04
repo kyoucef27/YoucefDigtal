@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { usePop } from '../Hooks/PopOverHook'
 import { useNavigate } from 'react-router-dom';
 import { PiArrowBendUpLeftFill } from "react-icons/pi";
 import { useCart } from '../Hooks/Hooks';
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus, FiMinus } from "react-icons/fi";
-import { API_URL } from '../lib/api';
+import { API_URL, resolveAssetUrl } from '../lib/api';
 
 const Checkout = ({ cartItems }) => {
     const navigate = useNavigate();
@@ -34,10 +34,17 @@ const Checkout = ({ cartItems }) => {
             };
 
             const cartTotal = calculateTotal(cartItems);
+            const idempotencyKey = sessionStorage.getItem('activeOrderIdempotencyKey') || crypto.randomUUID();
+            sessionStorage.setItem('activeOrderIdempotencyKey', idempotencyKey);
 
+            const token = localStorage.getItem('authToken');
             const res = await fetch(`${API_URL}/api/order`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "Idempotency-Key": idempotencyKey,
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
                 body: JSON.stringify({
                     order: {
                         items: cartItems.map(item => ({
@@ -55,12 +62,10 @@ const Checkout = ({ cartItems }) => {
                 }),
             });
 
-            if (!res.ok) {
-                throw new Error(`Server responded with status: ${res.status}`);
-            }
-
             const data = await res.json();
+            if (!res.ok) throw new Error(data.message || `Server responded with status: ${res.status}`);
             if (data.success) {
+                sessionStorage.removeItem('activeOrderIdempotencyKey');
                 alert("Order placed successfully!");
                 ClearCart();
                 setTimeout(() => navigate('/'), 0);  
@@ -119,7 +124,7 @@ const Checkout = ({ cartItems }) => {
                                     <div key={item.specid} className="flex border-b pb-4 mb-4">
                                         <div className="w-24 h-24 flex-shrink-0">
                                             <img
-                                                src={`https://res.cloudinary.com/dvdvzl5r1/image/upload/v1755538855/${item.specid}.avif`}
+                                                src={resolveAssetUrl(item.pictures?.[0]) || '/product-placeholder.svg'}
                                                 alt={item.name}
                                                 className="w-full h-full object-cover rounded"
                                             />
@@ -148,6 +153,7 @@ const Checkout = ({ cartItems }) => {
                                                     <button
                                                         className="px-2 py-1 text-gray-600 hover:bg-gray-100"
                                                         onClick={() => handleAddToCart(item)}
+                                                        disabled={Number.isFinite(Number(item.stock)) && item.quantity >= item.stock}
                                                     >
                                                         <FiPlus size={14} />
                                                     </button>

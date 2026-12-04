@@ -11,7 +11,9 @@ const Products = () => {
     handleAddToCart,
     currentFilter,
     handleFilter,
-    data
+    data,
+    productsLoading,
+    productsError
   } = useCart();
   
   const [priceRange, setPriceRange] = useState({ min: 0, max: 999999 });
@@ -19,6 +21,7 @@ const Products = () => {
   const [selectedDelivery, setSelectedDelivery] = useState('all');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
+  const [sortBy, setSortBy] = useState('featured');
 
   // Filter products based on all criteria
   const filteredProducts = useMemo(() => {
@@ -32,8 +35,13 @@ const Products = () => {
   }, [data, currentFilter, priceRange, selectedPlatform, selectedDelivery]);
 
   const sortedProducts = useMemo(() => {
-    return [...filteredProducts];
-  }, [filteredProducts]);
+    const result = [...filteredProducts];
+    if (sortBy === 'price-low') result.sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-high') result.sort((a, b) => b.price - a.price);
+    if (sortBy === 'name') result.sort((a, b) => a.name.localeCompare(b.name));
+    if (sortBy === 'featured') result.sort((a, b) => (b.stars || 0) - (a.stars || 0));
+    return result;
+  }, [filteredProducts, sortBy]);
   
   return (          
     <div className="min-h-screen bg-gray-50">
@@ -97,7 +105,7 @@ const Products = () => {
                 </div>
 
                 {/* Sort Dropdown */}
-                <select className="hidden sm:block px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                   <option value="featured">Featured</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
@@ -174,7 +182,14 @@ const Products = () => {
             )}
 
             {/* Products Grid/List */}
-            {sortedProducts.length > 0 ? (
+            {productsLoading ? (
+              <div role="status" className="rounded-xl bg-white py-16 text-center text-gray-600">Loading products…</div>
+            ) : productsError ? (
+              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-6 py-10 text-center text-red-700">
+                <p>{productsError}</p>
+                <button onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-white px-4 py-2 font-semibold text-indigo-700 shadow">Try again</button>
+              </div>
+            ) : sortedProducts.length > 0 ? (
               <Items 
                 onAddToCart={handleAddToCart} 
                 filter={currentFilter} 
