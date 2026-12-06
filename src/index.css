@@ -183,7 +183,9 @@ select option { color: var(--velorian-text); background: var(--velorian-card); }
 .site-account-button__name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site-account-menu { right: 0; }
 .site-login-button { min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 12px; }
-.site-header__search { width: 230px; }
+.site-header__search { width: 220px; flex: 0 0 220px; margin-right: 18px; }
+.site-header__search > div { width: 100% !important; }
+.site-header__search input { width: 100%; }
 .site-menu-toggle { display: none; }
 .site-mobile-menu { width: min(100% - 28px, 480px); max-height: calc(100vh - 80px); overflow-y: auto; margin: 0 auto 14px; padding: 12px; border: 1px solid var(--velorian-border); border-radius: 16px; background: #151412; box-shadow: 0 24px 50px rgb(0 0 0 / 42%); }
 .site-mobile-menu__label { display: block; margin: 14px 10px 6px; color: var(--velorian-subtle); font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
