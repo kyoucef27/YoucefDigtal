@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { API_URL } from '../lib/api';
+import { API_URL, readApiResponse } from '../lib/api';
 
 function dispatchAuthChange(reason) {
   window.dispatchEvent(new CustomEvent('velorian-auth-change', { detail: { reason } }));
@@ -42,7 +42,7 @@ export const useAuth = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
       });
-      const data = await response.json();
+      const data = await readApiResponse(response, 'sign-in');
       if (!response.ok) throw new Error(data.message || 'Invalid credentials.');
 
       localStorage.setItem('authToken', data.token);
@@ -69,7 +69,7 @@ export const useAuth = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password }),
       });
-      const data = await response.json();
+      const data = await readApiResponse(response, 'account registration');
       if (!response.ok) throw new Error(data.message || 'Account registration failed.');
 
       localStorage.setItem('authToken', data.token);

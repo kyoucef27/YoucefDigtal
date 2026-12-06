@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { API_URL, normalizeProduct } from '../lib/api';
+import { API_URL, normalizeProduct, readApiResponse } from '../lib/api';
 
 const CartContext = createContext(null);
 
@@ -54,7 +54,7 @@ const CartProvider = ({ children }) => {
             setProductsError('');
             try {
                 const response = await fetch(`${API_URL}/api/products`);
-                const json = await response.json();
+                const json = await readApiResponse(response, 'product catalog');
                 if (!response.ok || !json.success) {
                     throw new Error(json.message || 'Could not load products.');
                 }

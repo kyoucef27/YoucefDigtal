@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, X, SlidersHorizontal } from 'lucide-react';
 
 const FilterSidebar = ({ 
+  products = [],
   currentFilter, 
   onFilterChange, 
   priceRange, 
@@ -28,10 +29,11 @@ const FilterSidebar = ({
   };
 
   const categories = [
-    { id: 'all', name: 'All Products', count: 16 },
-    { id: 'Streaming', name: 'Streaming Services', count: 8 },
-    { id: 'Gaming', name: 'Gaming Subscriptions', count: 5 },
-    { id: 'Software', name: 'Software Licenses', count: 3 }
+    { id: 'all', name: 'All Products', count: products.length },
+    { id: 'Streaming', name: 'Streaming Services', count: products.filter(product => product.category === 'Streaming').length },
+    { id: 'Gaming', name: 'Gaming Subscriptions', count: products.filter(product => product.category === 'Gaming').length },
+    { id: 'Software', name: 'Software Licenses', count: products.filter(product => product.category === 'Software').length },
+    { id: 'Other', name: 'Other', count: products.filter(product => product.category === 'Other').length }
   ];
 
   const priceRanges = [
@@ -83,9 +85,9 @@ const FilterSidebar = ({
   };
 
   const sidebarContent = (
-    <div className="h-full flex flex-col">
+    <div className="catalog-sidebar__content h-full flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+      <div className="catalog-sidebar__header flex items-center justify-between p-4 border-b border-gray-200">
         <div className="flex items-center gap-2">
           <SlidersHorizontal size={20} className="text-purple-600" />
           <h2 className="text-lg font-bold text-gray-800">Filters</h2>
@@ -282,7 +284,7 @@ const FilterSidebar = ({
   return (
     <>
       {/* Desktop Sidebar */}
-      <div className="hidden lg:block w-72 bg-white border-r border-gray-200 h-full sticky top-16">
+      <div className="catalog-sidebar hidden lg:block w-72 bg-white border-r border-gray-200 h-full sticky top-16">
         {sidebarContent}
       </div>
 
@@ -293,7 +295,7 @@ const FilterSidebar = ({
             className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40"
             onClick={onMobileClose}
           />
-          <div className="lg:hidden fixed left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white z-50 shadow-2xl">
+          <div className="catalog-sidebar catalog-sidebar--mobile lg:hidden fixed left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white z-50 shadow-2xl">
             {sidebarContent}
           </div>
         </>

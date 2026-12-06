@@ -62,7 +62,7 @@ const Card = ({
             <Motion.div
                 whileHover={{ x: 5 }}
                 transition={{ duration: 0.2 }}
-                className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex h-32"
+                className="product-card-premium bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex h-32"
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
             >
@@ -163,11 +163,11 @@ const Card = ({
         <Motion.div
             whileHover={{ y: -5 }}
             transition={{ duration: 0.2 }}
-            className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300"
+            className="product-card-premium bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
-            <div className="relative overflow-hidden" style={{ aspectRatio: '3/4' }}>
+            <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
                 <div 
                     onClick={() => handleClick(ID)}
                     className="cursor-pointer w-full h-full"

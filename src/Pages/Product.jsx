@@ -7,8 +7,7 @@ import { Heart, ShoppingBag, CheckCircle, Maximize2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 const Product = () => {
   const { id } = useParams();
-  console.log(id)
-  const { handleAddToCart, toggleFavorite, isProductFavorite, data } = useCart();
+  const { handleAddToCart, toggleFavorite, isProductFavorite, data, productsLoading, productsError } = useCart();
   const Products = data;
   const currentProduct = Products.find(product => product.specid == id);
   const [showFullImage, setShowFullImage] = useState(false);
@@ -18,11 +17,13 @@ const Product = () => {
 
   if (!currentProduct) {
     return (
-      <div>
+      <div className="product-detail-page min-h-screen">
         <NavBar />
-        <div className="max-w-7xl mx-auto px-4 py-16 text-center">
-          <h2 className="text-2xl font-bold text-gray-900">Product not found</h2>
-          <p className="mt-2 text-gray-600">The product you're looking for doesn't exist or has been removed.</p>
+        <div className="product-page-state">
+          <span className="section-eyebrow">Velorian collection</span>
+          <h2>{productsLoading ? 'Loading product…' : productsError ? 'The product is unavailable right now' : 'Product not found'}</h2>
+          <p>{productsError || (productsLoading ? 'Just a moment while we open the product details.' : "The product you're looking for doesn't exist or has been removed.")}</p>
+          {!productsLoading && <Link to="/Products" className="site-primary-button">Back to products</Link>}
         </div>
       </div>
     );
@@ -53,10 +54,10 @@ const Product = () => {
   };
 
   return (
-    <div className="relative bg-white min-h-screen">
+    <div className="product-detail-page relative bg-white min-h-screen">
       <NavBar />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+      <div className="product-detail-content max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <nav className="flex mb-8 text-sm">
           <ol className="flex items-center space-x-2">
             <li>
@@ -75,9 +76,9 @@ const Product = () => {
           </ol>
         </nav>
 
-        <div className="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start">
+        <div className="product-detail-layout lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start">
           <div className="relative">
-            <div className="aspect-w-1 aspect-h-1 rounded-lg overflow-hidden border-2 border-indigo-100 shadow-lg">
+            <div className="product-detail-image aspect-w-1 aspect-h-1 rounded-lg overflow-hidden border-2 border-indigo-100 shadow-lg">
               <img
                 src={currentProduct.pictures?.[0] || '/product-placeholder.svg'}
                 alt={currentProduct.name}
@@ -94,7 +95,7 @@ const Product = () => {
             </div>
           </div>
 
-          <div className="mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
+          <div className="product-detail-info mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
             <span className="inline-block px-3 py-1 text-xs font-medium bg-indigo-100 text-indigo-800 rounded-full mb-4">
               {currentProduct.category}
             </span>
@@ -105,11 +106,7 @@ const Product = () => {
               <h2 className="sr-only">Product information</h2>
               <p className="text-3xl font-bold text-indigo-600">{currentProduct.price} DA</p>
 
-              {currentProduct.price >= 5000 && (
-                <span className="ml-2 text-sm text-green-600 font-medium bg-green-50 px-2 py-1 rounded-full">
-                  Free Shipping
-                </span>
-              )}
+              <span className="product-detail-digital-tag">Digital product</span>
             </div>
 
             <div className="mt-4">
@@ -230,7 +227,7 @@ const Product = () => {
               </div>
               <div className="flex items-center">
                 <div className="w-5 h-5 rounded-full bg-yellow-500 mr-2"></div>
-                <span className="text-sm text-gray-600">Ships within 24 hours</span>
+                <span className="text-sm text-gray-600">Delivery method: {currentProduct.deliveryMethod || 'email'}</span>
               </div>
             </div>
 

@@ -37,12 +37,12 @@ const Cart = () => {
             {/* Cart Button */}
             <button
                 onClick={() => setIsOpen(true)}
-                className="relative p-2 hover:bg-white/60 rounded-full transition-colors"
+                className="site-icon-button"
                 aria-label="Shopping Cart"
             >
                 <ShoppingCart className="text-purple-600" size={22} />
                 {user && getCartCount() > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                    <span className="site-icon-button__count">
                         {getCartCount()}
                     </span>
                 )}

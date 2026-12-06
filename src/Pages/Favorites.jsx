@@ -1,69 +1,71 @@
-import React from 'react'
-import { useCart } from '../Hooks/Hooks'
-import NavBar from '../components/NavBar'
-import { Link } from 'react-router-dom'
-import { Heart, ShoppingCart } from 'lucide-react'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Heart, ShoppingBag, Trash2 } from 'lucide-react';
+import { useCart } from '../Hooks/Hooks';
+import NavBar from '../components/NavBar';
 
 const Favorites = () => {
-  const { favorites, toggleFavorite, handleAddToCart } = useCart()
+    const { favorites, toggleFavorite, handleAddToCart } = useCart();
 
-  return (
-    <div>
-      <NavBar />
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8 border-b pb-4">My Favorites</h1>
-        
-        {favorites.length === 0 ? (
-          <div className="text-center py-16">
-            <Heart className="mx-auto text-gray-300" size={64} />
-            <p className="mt-4 text-xl text-gray-500">Your favorites list is empty</p>
-            <Link to="/Products" className="mt-4 inline-block bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700">
-              Browse Products
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {favorites.map((product) => (
-              <div key={product.specid} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                <div className="relative">
-                  <Link to={`/Product/${product.specid}`}>
-                    <img 
-                      src={product.pictures?.[0] || '/product-placeholder.svg'}
-                      alt={product.name} 
-                      className="w-full h-64 object-cover"
-                    />
-                  </Link>
-                  <button
-                    onClick={() => toggleFavorite(product)}
-                    className="absolute top-3 right-3 bg-white p-2 rounded-full shadow-md"
-                  >
-                    <Heart fill="#ef4444" color="#ef4444" size={20} />
-                  </button>
+    return (
+        <div className="favorites-page">
+            <NavBar />
+            <main className="favorites-content">
+                <nav className="catalog-breadcrumb" aria-label="Breadcrumb">
+                    <Link to="/">Home</Link><span>/</span><span>Favorites</span>
+                </nav>
+                <div className="favorites-heading">
+                    <span className="section-eyebrow">Your personal shortlist</span>
+                    <h1>Favorites</h1>
+                    <p>{favorites.length} {favorites.length === 1 ? 'product saved' : 'products saved'} for later.</p>
                 </div>
-                
-                <div className="p-4">
-                  <Link to={`/Product/${product.specid}`} className="text-lg font-semibold text-gray-900 hover:text-indigo-600">
-                    {product.name}
-                  </Link>
-                  <p className="text-indigo-600 font-medium mt-1">{product.price} DA</p>
-                  
-                  <div className="mt-4">
-                    <button
-                      onClick={() => handleAddToCart(product)}
-                      className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700"
-                    >
-                      <ShoppingCart size={18} />
-                      Add to Cart
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
 
-export default Favorites
+                {favorites.length === 0 ? (
+                    <div className="favorites-empty">
+                        <span className="favorites-empty__icon"><Heart size={23} /></span>
+                        <h2>Your shortlist is still open</h2>
+                        <p>Save products that catch your eye and they’ll be waiting here when you return.</p>
+                        <Link to="/Products" className="site-primary-button">Explore the collection <ArrowRight size={16} /></Link>
+                    </div>
+                ) : (
+                    <div className="favorites-grid">
+                        {favorites.map((product) => (
+                            <article key={product.specid} className="store-product-card favorite-product-card">
+                                <div className="store-product-card__image-wrap">
+                                    <Link to={`/Product/${product.specid}`}>
+                                        <img
+                                            src={product.pictures?.[0] || '/product-placeholder.svg'}
+                                            alt={product.name}
+                                            className="store-product-card__image"
+                                            loading="lazy"
+                                        />
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleFavorite(product)}
+                                        className="favorite-remove-button"
+                                        aria-label={`Remove ${product.name} from favorites`}
+                                        title="Remove from favorites"
+                                    ><Trash2 size={15} /></button>
+                                    <span className="store-product-card__category">{product.category}</span>
+                                </div>
+                                <div className="store-product-card__body">
+                                    <Link to={`/Product/${product.specid}`} className="favorite-product-name">{product.name}</Link>
+                                    <div className="store-product-card__footer">
+                                        <span className="store-product-card__price">{Number(product.price).toLocaleString()} DA</span>
+                                        <Link to={`/Product/${product.specid}`} className="store-product-card__link">Details <ArrowRight size={13} /></Link>
+                                    </div>
+                                    <button type="button" onClick={() => handleAddToCart(product)} className="favorite-add-button">
+                                        <ShoppingBag size={15} /> Add to cart
+                                    </button>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </main>
+        </div>
+    );
+};
+
+export default Favorites;

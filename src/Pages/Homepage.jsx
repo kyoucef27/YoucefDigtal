@@ -1,326 +1,215 @@
-import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import NavBar from '../components/NavBar'
-import { ArrowRight, ShoppingBag, ArrowDownCircle, Zap, Shield, CheckCircle } from 'lucide-react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, EffectFade, Pagination } from 'swiper/modules';
-import { motion as Motion } from 'framer-motion';
+import React, { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import NavBar from '../components/NavBar';
+import { ArrowDown, ArrowRight, BadgeCheck, Boxes, Clapperboard, Gamepad2, Heart, Layers3, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { useCart } from '../Hooks/Hooks';
+import { useSearch } from '../Hooks/SearchHooks';
+
+const categoryCards = [
+    { id: 'Streaming', name: 'Streaming', detail: 'Entertainment and memberships', icon: <Clapperboard size={18} /> },
+    { id: 'Gaming', name: 'Gaming', detail: 'Play, compete and collect', icon: <Gamepad2 size={18} /> },
+    { id: 'Software', name: 'Software', detail: 'Tools for work and creativity', icon: <Layers3 size={18} /> },
+    { id: 'all', name: 'View all products', detail: 'Browse the full collection', icon: <Boxes size={18} /> },
+];
 
 const Homepage = () => {
-    const [featuredProducts, setFeaturedProducts] = useState([]);
-    const { data } = useCart();
-    const Products = data;
-    
-    useEffect(() => {
-        const featured = [...Products]
-            .sort((a, b) => b.stars - a.stars)
-            .slice(0, 5);
-        setFeaturedProducts(featured);
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('show');
-                }
-            });
-        }, { threshold: 0.1 });
-
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-        return () => {
-            document.querySelectorAll('.reveal').forEach(el => observer.unobserve(el));
-        };
-    }, [Products]);
-
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        show: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.1,
-                delayChildren: 0.3
-            }
-        }
-    };
-
-    const itemVariants = {
-        hidden: { y: 20, opacity: 0 },
-        show: { y: 0, opacity: 1, transition: { duration: 0.6 } }
+    const { data = [], productsLoading, productsError, handleFilter } = useCart();
+    const { clearSearch } = useSearch();
+    const featuredProducts = useMemo(
+        () => [...data].sort((a, b) => (b.stars || 0) - (a.stars || 0)).slice(0, 4),
+        [data]
+    );
+    const spotlight = featuredProducts[0];
+    const showProducts = (filter = 'all') => {
+        handleFilter(filter);
+        clearSearch();
     };
 
     return (
-        <div className="min-h-screen flex flex-col overflow-x-hidden bg-gray-50">
+        <div className="min-h-screen overflow-x-hidden bg-gray-50">
             <NavBar />
 
-            {/* Hero Section */}
-            <div className="relative bg-gradient-to-br from-purple-900 via-indigo-900 to-cyan-900 overflow-hidden min-h-[90vh] flex items-center">
-                <div className="absolute inset-0 bg-grid-pattern opacity-10 z-[1]"></div>
-
-                <Motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.3 }}
-                    transition={{ delay: 0.5, duration: 1.5 }}
-                    className="absolute inset-0 z-[2]"
-                    style={{
-                        backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.3), transparent 50%), radial-gradient(circle at 40% 80%, rgba(168, 85, 247, 0.4), transparent 50%)'
-                    }}
-                ></Motion.div>
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent z-[3]"></div>
-
-                <div className="container mx-auto px-4 relative z-[5]">
-                    <div className="max-w-5xl mx-auto text-center">
-                        <Motion.div
-                            initial={{ scale: 0, rotate: -180 }}
-                            animate={{ scale: 1, rotate: 0 }}
-                            transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.2 }}
-                            className="mb-8 mx-auto"
-                        >
-                            <div className="inline-flex items-center justify-center p-5 bg-gradient-to-br from-purple-500 to-cyan-500 rounded-2xl shadow-2xl">
-                                <ShoppingBag size={56} className="text-white" />
+            <main>
+                <section className="home-hero">
+                    <div className="home-hero__inner">
+                        <div>
+                            <span className="home-hero__eyebrow">Your digital destination</span>
+                            <h1 className="home-hero__title">
+                                Premium access.<br />
+                                <em>Beautifully simple.</em>
+                            </h1>
+                            <p className="home-hero__copy">
+                                Discover digital products for the things you love: streaming, gaming and the tools that help you create.
+                            </p>
+                            <div className="home-hero__actions">
+                                <Link to="/Products" onClick={() => showProducts('all')} className="site-primary-button">
+                                    Browse the collection <ArrowRight size={17} />
+                                </Link>
+                                <Link to="/favorites" className="site-secondary-button">
+                                    <Heart size={16} /> Your favorites
+                                </Link>
                             </div>
-                        </Motion.div>
+                            <div className="home-hero__notes">
+                                <span><BadgeCheck size={15} /> Carefully selected products</span>
+                                <span><ShieldCheck size={15} /> Secure account access</span>
+                            </div>
+                        </div>
 
-                        <Motion.h1
-                            initial={{ opacity: 0, y: 40 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.5, duration: 0.8 }}
-                            className="text-6xl md:text-8xl font-extrabold mb-6 text-white leading-tight"
-                        >
-                            <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-300 via-cyan-300 to-blue-300 drop-shadow-lg">
-                                Velorian
-                            </span>
-                        </Motion.h1>
-
-                        <Motion.p
-                            initial={{ opacity: 0, y: 40 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.7, duration: 0.8 }}
-                            className="text-xl md:text-3xl text-cyan-100 mb-4 max-w-3xl mx-auto font-semibold"
-                        >
-                            Your Premium Digital Marketplace
-                        </Motion.p>
-
-                        <Motion.p
-                            initial={{ opacity: 0, y: 40 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.9, duration: 0.8 }}
-                            className="text-lg md:text-xl text-purple-200 mb-10 max-w-2xl mx-auto"
-                        >
-                            Get access to streaming accounts, gaming subscriptions, and premium software licenses
-                        </Motion.p>
-
-                        <Motion.div
-                            className="flex flex-col sm:flex-row justify-center gap-5"
-                            variants={containerVariants}
-                            initial="hidden"
-                            animate="show"
-                        >
-                            <Motion.div variants={itemVariants}>
-                                <Link
-                                    to="/Products"
-                                    className="px-10 py-5 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-2xl hover:shadow-purple-500/50 transition-all transform hover:scale-105 hover:from-purple-600 hover:to-cyan-600"
-                                >
-                                    Browse Products
-                                    <ArrowRight size={20} />
-                                </Link>
-                            </Motion.div>
-
-                            <Motion.div variants={itemVariants}>
-                                <Link
-                                    to="/favorites"
-                                    className="px-10 py-5 bg-white/10 backdrop-blur-sm text-white rounded-xl font-bold border-2 border-white/30 flex items-center justify-center shadow-xl hover:bg-white/20 transition-all transform hover:scale-105"
-                                >
-                                    View Favorites
-                                </Link>
-                            </Motion.div>
-                        </Motion.div>
-                    </div>
-                </div>
-
-                <Motion.div
-                    initial={{ y: 100, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 1.5, duration: 0.8 }}
-                    className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-center text-white z-[5]"
-                >
-                    <p className="mb-2 text-sm font-medium text-cyan-200">Explore More</p>
-                    <ArrowDownCircle className="animate-bounce mx-auto text-cyan-300" size={32} />
-                </Motion.div>
-            </div>
-
-            {/* Featured Products Section */}
-            <div className="bg-gradient-to-b from-gray-50 via-white to-purple-50 py-20 overflow-x-hidden">
-                <div className="container mx-auto px-4">
-                    <Motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        viewport={{ once: true }}
-                        className="text-center mb-16"
-                    >
-                        <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-cyan-600">
-                            Top Digital Products
-                        </h2>
-                        <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-                            Most popular accounts and subscriptions trusted by thousands
-                        </p>
-                    </Motion.div>
-
-                    <Swiper
-                        modules={[Autoplay, Pagination, EffectFade]}
-                        spaceBetween={20}
-                        slidesPerView={1}
-                        pagination={{ clickable: true }}
-                        autoplay={{
-                            delay: 3000,
-                            disableOnInteraction: false
-                        }}
-                        breakpoints={{
-                            480: { slidesPerView: 1 },
-                            640: { slidesPerView: 2 },
-                            768: { slidesPerView: 3 },
-                            1024: { slidesPerView: 4 }
-                        }}
-                        className="featured-products-swiper pb-12"
-                    >
-                        {featuredProducts.map((product) => (
-                            <SwiperSlide key={product.specid} className="h-auto">
-                                <Motion.div
-                                    whileHover={{ y: -10, scale: 1.03 }}
-                                    transition={{ duration: 0.3 }}
-                                    className="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-purple-200 h-full border border-purple-100"
-                                >
-                                    <Link to={`/Product/${product.specid}`} className="block relative">
-                                        <div className="aspect-square overflow-hidden bg-gradient-to-br from-purple-100 to-cyan-100">
-                                            <img
-                                                src={product.pictures?.[0] || '/product-placeholder.svg'}
-                                                alt={product.name}
-                                                className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
-                                            />
-                                        </div>
-                                        <div className="absolute top-0 right-0 bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-bold px-3 py-2 m-3 rounded-full shadow-lg">
-                                            ⭐ TOP RATED
-                                        </div>
-                                    </Link>
-                                    <div className="p-5">
-                                        <h3 className="font-bold text-gray-800 mb-2 truncate">{product.name}</h3>
-                                        <p className="text-purple-600 font-bold text-lg">{product.price} DA</p>
+                        {spotlight ? (
+                            <Link className="home-feature" to={`/Product/${spotlight.specid}`}>
+                                <span className="home-feature__seal"><Sparkles size={13} /> Featured in the collection</span>
+                                <img
+                                    className="home-feature__image"
+                                    src={spotlight.pictures?.[0] || '/product-placeholder.svg'}
+                                    alt={spotlight.name}
+                                />
+                                <div className="home-feature__body">
+                                    <div>
+                                        <span className="home-feature__label">{spotlight.category || 'Digital product'}</span>
+                                        <h2 className="home-feature__name">{spotlight.name}</h2>
                                     </div>
-                                </Motion.div>
-                            </SwiperSlide>
-                        ))}
-                    </Swiper>
-                </div>
-            </div>
-
-            {/* Features Section */}
-            <div className="bg-gradient-to-b from-purple-50 to-white py-24 px-4 overflow-x-hidden">
-                <div className="container mx-auto">
-                    <h2 className="text-4xl md:text-5xl font-bold text-center mb-6 reveal transform translate-y-10 opacity-0 transition-all duration-1000 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-cyan-600">
-                        Why Choose Velorian?
-                    </h2>
-                    <p className="text-center text-gray-600 text-lg mb-16">The best platform for all your digital needs</p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {[
-                            {
-                                title: "Guarnteed Delivery",
-                                description: "Get your accounts and licenses delivered to your email from 10 to 15 min after purchase.",
-                                icon: <Zap size={40} />,
-                                gradient: "from-yellow-400 to-orange-500"
-                            },
-                            {
-                                title: "Verified Products",
-                                description: "All accounts are tested and verified to ensure 100% functionality and quality.",
-                                icon: <CheckCircle size={40} />,
-                                gradient: "from-green-400 to-emerald-500"
-                            }
-                        ].map((feature, index) => (
-                            <Motion.div
-                                key={index}
-                                className="bg-white p-10 rounded-2xl shadow-xl text-center reveal transform translate-y-10 opacity-0 transition-all duration-1000 border border-purple-100"
-                                style={{ transitionDelay: `${0.2 * index}s` }}
-                                whileHover={{
-                                    y: -15,
-                                    boxShadow: "0 25px 50px -12px rgba(147, 51, 234, 0.25)"
-                                }}
-                            >
-                                <div className={`w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center text-white shadow-lg`}>
-                                    {feature.icon}
+                                    <span className="home-feature__price">{Number(spotlight.price).toLocaleString()} DA</span>
                                 </div>
-                                <h3 className="text-2xl font-bold mb-4 text-gray-800">{feature.title}</h3>
-                                <p className="text-gray-600 text-base leading-relaxed">{feature.description}</p>
-                            </Motion.div>
-                        ))}
+                            </Link>
+                        ) : (
+                            <div className="home-feature home-feature--empty">
+                                <span className="home-feature__seal"><Sparkles size={13} /> Velorian collection</span>
+                                <div className="home-feature__empty-mark"><Boxes size={42} /></div>
+                                <p>{productsLoading ? 'Preparing the collection…' : 'Your next favorite is waiting.'}</p>
+                            </div>
+                        )}
                     </div>
-                </div>
-            </div>
+                    <a className="home-scroll-cue" href="#discover" aria-label="Scroll to discover">
+                        <span>Explore the collection</span><ArrowDown size={15} />
+                    </a>
+                </section>
 
-            {/* Stats Section */}
-            <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-600 text-white py-20 px-4 overflow-x-hidden relative">
-                <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
-                <div className="container mx-auto relative z-10">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                        {[
-                            
-                            { value: '50+', label: 'Digital Products', icon: '📦' },
-                            { value: '5+', label: 'Premium Platforms', icon: '⭐' },
-                            { value: '99%', label: 'Success Rate', icon: '✓' },
-                        ].map((stat, index) => (
-                            <Motion.div
-                                key={index}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1, duration: 0.6 }}
-                                viewport={{ once: true }}
-                                className="p-6 backdrop-blur-sm bg-white/10 rounded-2xl"
-                            >
-                                <div className="text-4xl mb-3">{stat.icon}</div>
-                                <div className="text-4xl md:text-6xl font-bold mb-2">{stat.value}</div>
-                                <p className="text-purple-100 font-medium">{stat.label}</p>
-                            </Motion.div>
-                        ))}
+                <section className="store-section" id="discover">
+                    <div className="store-section__heading">
+                        <div>
+                            <span className="section-eyebrow">Find your next favorite</span>
+                            <h2>Shop by category</h2>
+                        </div>
+                        <p>Explore the collection by the things you watch, play and create with.</p>
                     </div>
-                </div>
-            </div>
+                    <div className="store-category-grid">
+                        {categoryCards.map(({ id, name, detail, icon }) => {
+                            const count = id === 'all'
+                                ? data.length
+                                : data.filter((product) => product.category === id).length;
+                            return (
+                                <Link
+                                    key={id}
+                                    to="/Products"
+                                    onClick={() => showProducts(id)}
+                                    className="store-category-card"
+                                >
+                                    <span className="store-category-card__icon">{icon}</span>
+                                    <span>
+                                        <span className="store-category-card__title">{name}</span>
+                                        <span className="store-category-card__detail">{detail}</span>
+                                    </span>
+                                    <span className="store-category-card__count">{count} {count === 1 ? 'product' : 'products'} <ArrowRight size={13} /></span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </section>
 
-            {/* Final CTA Section */}
-            <div className="bg-gradient-to-b from-white to-purple-50 text-gray-900 py-24 px-4 overflow-x-hidden reveal transform translate-y-10 opacity-0 transition-all duration-1000">
-                <div className="container mx-auto text-center">
-                    <h2 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-cyan-600">
-                        Start Your Digital Journey Today
-                    </h2>
-                    <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12 leading-relaxed">
-                        Discover streaming services, gaming subscriptions, and software licenses in one place.
-                    </p>
-                    <Link
-                        to="/Products"
-                        className="px-12 py-5 bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-xl font-bold hover:from-purple-700 hover:to-cyan-700 transition-all shadow-2xl hover:shadow-purple-500/50 inline-flex items-center gap-3 transform hover:scale-105"
-                    >
-                        Explore All Products
-                        <ArrowRight size={24} />
+                <section className="store-section store-section--bordered">
+                    <div className="store-section__heading">
+                        <div>
+                            <span className="section-eyebrow">A closer look</span>
+                            <h2>Featured products</h2>
+                        </div>
+                        <Link to="/Products" onClick={() => showProducts('all')} className="text-sm font-semibold text-gray-600 hover:text-white">
+                            View all products <ArrowRight className="ml-1 inline" size={15} />
+                        </Link>
+                    </div>
+
+                    {productsError ? (
+                        <div className="store-empty-state" role="status">The collection is temporarily unavailable. Please try again in a moment.</div>
+                    ) : productsLoading ? (
+                        <div className="store-empty-state" role="status">Loading the collection…</div>
+                    ) : featuredProducts.length > 0 ? (
+                        <div className="store-product-grid">
+                            {featuredProducts.map((product) => (
+                                <Link key={product.specid} to={`/Product/${product.specid}`} className="store-product-card">
+                                    <div className="store-product-card__image-wrap">
+                                        <img
+                                            className="store-product-card__image"
+                                            src={product.pictures?.[0] || '/product-placeholder.svg'}
+                                            alt={product.name}
+                                            loading="lazy"
+                                        />
+                                        <span className="store-product-card__category">{product.category}</span>
+                                    </div>
+                                    <div className="store-product-card__body">
+                                        <h3 className="store-product-card__name">{product.name}</h3>
+                                        <div className="store-product-card__footer">
+                                            <span className="store-product-card__price">{Number(product.price).toLocaleString()} DA</span>
+                                            <span className="store-product-card__link">Discover <ArrowRight size={13} /></span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="store-empty-state">New products will appear here when they are added to the collection.</div>
+                    )}
+                </section>
+
+                <section className="store-section store-section--bordered">
+                    <div className="store-section__heading">
+                        <div>
+                            <span className="section-eyebrow">The Velorian experience</span>
+                            <h2>Made for your digital life</h2>
+                        </div>
+                    </div>
+                    <div className="store-benefits">
+                        <article className="store-benefit">
+                            <Zap size={19} />
+                            <h3>Easy to explore</h3>
+                            <p>Find streaming, gaming and software products in one straightforward catalogue.</p>
+                        </article>
+                        <article className="store-benefit">
+                            <Heart size={19} />
+                            <h3>Keep what you love close</h3>
+                            <p>Save favorites and return to the products you want to compare later.</p>
+                        </article>
+                        <article className="store-benefit">
+                            <ShieldCheck size={19} />
+                            <h3>Your account, in one place</h3>
+                            <p>Manage your profile, saved items and order history from your account.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section className="home-last-call">
+                    <span className="section-eyebrow">The collection is yours to explore</span>
+                    <h2>A little more digital.<br /><em>A lot more Velorian.</em></h2>
+                    <Link to="/Products" onClick={() => showProducts('all')} className="site-primary-button">
+                        Explore all products <ArrowRight size={17} />
                     </Link>
+                </section>
+            </main>
+
+            <footer className="store-footer">
+                <div className="store-footer__inner">
+                    <Link to="/" className="site-brand">
+                        <span className="site-brand__mark"><Sparkles size={17} /></span>
+                        <span><span className="site-brand__name">VELORIAN</span><span className="site-brand__caption">DIGITAL ATELIER</span></span>
+                    </Link>
+                    <span>Thoughtful access to the digital things you enjoy.</span>
+                    <nav className="store-footer__links" aria-label="Footer">
+                        <Link to="/Products">Products</Link>
+                        <Link to="/favorites">Favorites</Link>
+                        <Link to="/orders">Orders</Link>
+                    </nav>
                 </div>
-            </div>
-
-            <style jsx>{`
-                .reveal {
-                    transition: all 1s cubic-bezier(0.5, 0, 0, 1);
-                }
-                .reveal.show {
-                    transform: translateY(0);
-                    opacity: 1;
-                }
-                .bg-grid-pattern {
-                    background-image: linear-gradient(to right, rgba(255,255,255,.1) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(255,255,255,.1) 1px, transparent 1px);
-                    background-size: 20px 20px;
-                }
-            `}</style>
+            </footer>
         </div>
-    )
-}
+    );
+};
 
-export default Homepage
+export default Homepage;
